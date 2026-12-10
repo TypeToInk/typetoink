@@ -1,0 +1,515 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://api.polar.sh; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>TypeToInk: typed text as editable pen strokes for Samsung Notes</title>
+<meta name="description" content="Type text and download a Samsung Notes file with real, editable pen strokes. Built-in single-line fonts, your own handwriting, or SVG and PDF drawings. Everything runs in your browser.">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#f5f1e8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#201e1a" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT,WONK@0,9..144,300..700,0..100,0..1;1,9..144,300..700,0..100,0..1&amp;family=IBM+Plex+Mono:wght@400;500&amp;family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&amp;display=swap">
+<link rel="stylesheet" href="css/style.css">
+<script type="module" src="js/app.js"></script>
+<script type="module" src="js/ink.js"></script>
+</head>
+<body>
+<a class="skip" href="#app">Skip to the app</a>
+
+<header class="site-header">
+  <div class="wrap bar">
+    <a class="brand" href="./" aria-label="TypeToInk home"><img src="assets/logo.svg" alt="" width="30" height="30"><span>TypeToInk</span></a>
+    <nav aria-label="Main">
+      <a href="#how">How it works</a>
+      <a href="#pricing">Pricing</a>
+      <a href="#faq">Questions</a>
+      <a class="btn small" href="#app">Open the app</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="wrap spread">
+      <div class="margin">
+        <p class="beta-note" id="beta-note" hidden>Beta: all features free.</p>
+      </div>
+      <div class="body">
+        <div class="hero-head">
+          <h1 id="hero-title">Typed text, <span class="hand-row"><span class="hand" data-hand="script" data-size="0.86" data-seed="12" data-delay="250" data-ms="700">real</span> <span class="hand" data-hand="script" data-size="0.86" data-seed="5" data-delay="1000" data-ms="1100" data-underline="red">ink.</span></span></h1>
+          <div class="hero-say">
+            <p class="lead">TypeToInk turns what you type into a Samsung Notes note made of genuine pen strokes. Lasso them, move them, recolour or erase them, just like your own writing.</p>
+            <p class="cta"><a class="btn" href="#app">Start writing</a> <a class="link" href="#sources">See the three sources</a></p>
+            <p class="fine">Your files never leave your device: everything is processed in your browser.</p>
+          </div>
+        </div>
+
+        <div class="demo">
+          <div class="typed">
+            <p class="label">You type</p>
+            <pre class="typed-text" id="demo-typed"># Saturday
+Farmers market at nine.
+Repot the basil and the mint.
+Write to Grandma about the plum jam.</pre>
+            <span class="arrow arrow--across" data-arrow="4,30 55,95 96,42" data-seed="9" data-delay="1500" aria-hidden="true"></span>
+            <span class="arrow arrow--down" data-arrow="30,6 10,60 46,94" data-seed="9" data-delay="1500" aria-hidden="true"></span>
+          </div>
+          <div class="sheet" id="hero-demo" role="img" aria-label="The same note written out in handwriting on ruled paper, stroke by stroke" data-delay="1700" data-postscript="every letter is a pen stroke">
+            <p class="demo-fallback">Saturday. Farmers market at nine. Repot the basil and the mint. Write to Grandma about the plum jam.</p>
+          </div>
+          <p class="demo-caption"><span id="demo-count"></span>Drawn live by the same code that writes your note. <button type="button" class="link" id="demo-again" hidden>Write it again</button></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="how" class="sec">
+    <div class="wrap spread">
+      <div class="margin"><p class="margin-note hand" data-hand="script" data-seed="3" aria-hidden="true">three steps</p></div>
+      <div class="body">
+        <h2>How it works</h2>
+        <ol class="ledger">
+          <li>
+            <span class="num hand" data-hand="script" data-seed="2" aria-hidden="true">1</span>
+            <h3>Type</h3>
+            <p>Write or paste your text. Pick a font, size, ink colour and paper.</p>
+          </li>
+          <li>
+            <span class="num hand" data-hand="script" data-seed="4" aria-hidden="true">2</span>
+            <h3>Download</h3>
+            <p>Get a Samsung Notes file (<span class="file">.sdocx</span>), or a PDF or SVG of the same page.</p>
+          </li>
+          <li>
+            <span class="num hand" data-hand="script" data-seed="6" aria-hidden="true">3</span>
+            <h3>Open and edit</h3>
+            <p>Open the file with Samsung Notes on your tablet or phone. Every letter is a pen stroke you can edit.</p>
+          </li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <section id="app" class="tool-section" aria-labelledby="app-title">
+    <div class="wrap">
+      <div class="tool-head">
+        <h2 id="app-title">The app</h2>
+        <p>Runs entirely in this page. Nothing you type or upload is sent anywhere.</p>
+      </div>
+      <noscript><p class="notice">The app needs JavaScript. The rest of this page works without it.</p></noscript>
+
+      <div class="tabs" role="tablist" aria-label="App sections">
+        <button role="tab" id="tab-write" aria-controls="panel-write" aria-selected="true">Write</button>
+        <button role="tab" id="tab-hand" aria-controls="panel-hand" aria-selected="false" tabindex="-1">My handwriting</button>
+        <button role="tab" id="tab-convert" aria-controls="panel-convert" aria-selected="false" tabindex="-1">Convert drawings</button>
+      </div>
+
+      <div class="tool">
+      <!-- Write -->
+      <div class="panel" role="tabpanel" id="panel-write" aria-labelledby="tab-write">
+        <div class="app-grid">
+          <div class="controls">
+            <div class="group group--text">
+              <label for="text">Your text <span class="hint">A line starting with "# " becomes a heading.</span></label>
+              <textarea id="text" rows="9" spellcheck="true"></textarea>
+              <p class="warn" id="missing" role="status" hidden></p>
+            </div>
+
+            <fieldset class="group">
+              <legend>Page</legend>
+              <div class="row">
+                <div class="field">
+                  <label for="font">Font</label>
+                  <select id="font"></select>
+                </div>
+                <div class="field">
+                  <label for="paper">Paper</label>
+                  <select id="paper">
+                    <option value="plain">Plain</option>
+                    <option value="lines">Lines</option>
+                    <option value="lines-narrow">Lines, narrow</option>
+                    <option value="lines-wide">Lines, wide</option>
+                    <option value="grid">Grid</option>
+                    <option value="grid-narrow">Grid, narrow</option>
+                    <option value="grid-wide">Grid, wide</option>
+                    <option value="dots" selected>Dots</option>
+                    <option value="dots-narrow">Dots, narrow</option>
+                    <option value="dots-wide">Dots, wide</option>
+                  </select>
+                </div>
+              </div>
+              <div class="row">
+                <div class="field">
+                  <label for="size">Letter size <output id="size-out" for="size"></output></label>
+                  <input type="range" id="size" min="3" max="12" step="0.5" value="5">
+                </div>
+                <div class="field">
+                  <label for="line">Line spacing <output id="line-out" for="line"></output></label>
+                  <input type="range" id="line" min="1.4" max="3.2" step="0.1" value="2.1">
+                </div>
+              </div>
+            </fieldset>
+
+            <fieldset class="group">
+              <legend>Pen</legend>
+              <div class="row">
+                <div class="field">
+                  <label for="pen">Pen width <output id="pen-out" for="pen"></output></label>
+                  <input type="range" id="pen" min="0.2" max="1.4" step="0.05" value="0.45">
+                </div>
+                <div class="field">
+                  <label for="slant">Slant <output id="slant-out" for="slant"></output></label>
+                  <input type="range" id="slant" min="-15" max="25" step="1" value="0">
+                </div>
+              </div>
+              <div class="field color-field">
+                <label for="color">Ink colour</label>
+                <div class="color-row">
+                  <div class="swatches" role="group" aria-label="Ink presets">
+                    <button type="button" class="swatch" data-color="#1a1a1a" aria-label="Black ink"></button>
+                    <button type="button" class="swatch" data-color="#1f3f8f" aria-label="Blue ink"></button>
+                    <button type="button" class="swatch" data-color="#a12020" aria-label="Red ink"></button>
+                    <button type="button" class="swatch" data-color="#1d6b3a" aria-label="Green ink"></button>
+                    <button type="button" class="swatch" data-color="#5b2d8e" aria-label="Purple ink"></button>
+                  </div>
+                  <input type="color" id="color" value="#1a1a1a">
+                </div>
+              </div>
+            </fieldset>
+
+            <fieldset class="group">
+              <legend>Hand</legend>
+              <div class="field">
+                <label for="jitter">Natural variation <output id="jitter-out" for="jitter"></output></label>
+                <input type="range" id="jitter" min="0" max="1" step="0.05" value="0.5">
+              </div>
+              <div class="row seed-row">
+                <div class="field">
+                  <label for="seed">Variation seed</label>
+                  <input type="number" id="seed" min="0" max="999999" step="1" value="1" inputmode="numeric">
+                </div>
+                <button type="button" class="btn ghost" id="shuffle">Shuffle</button>
+              </div>
+            </fieldset>
+          </div>
+
+          <div class="preview-col">
+            <div class="page-nav">
+              <button type="button" class="btn ghost small" id="prev" aria-label="Previous page">Prev</button>
+              <span id="page-counter" role="status" aria-live="polite">Page 1 of 1</span>
+              <button type="button" class="btn ghost small" id="next" aria-label="Next page">Next</button>
+            </div>
+            <div class="stage">
+              <canvas id="preview" class="page-canvas" role="img" aria-label="Preview of the note page"></canvas>
+            </div>
+            <p class="limit" id="page-limit" role="status" hidden></p>
+            <div class="download-bar">
+              <div class="downloads">
+                <button type="button" class="btn" id="dl-sdocx">Download .sdocx</button>
+                <button type="button" class="btn ghost" id="dl-pdf">PDF</button>
+                <button type="button" class="btn ghost" id="dl-svg">SVG (this page)</button>
+              </div>
+              <p class="status" id="write-status" role="status" aria-live="polite"></p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Handwriting -->
+      <div class="panel" role="tabpanel" id="panel-hand" aria-labelledby="tab-hand" hidden>
+        <div class="hand-grid">
+        <div class="hand-main">
+        <ol class="hand-steps">
+          <li>
+            <h3>Download the sample sheet</h3>
+            <p><a class="btn" href="assets/typetoink-sheet-v1.sdocx" download="typetoink-sheet-v1.sdocx">Download sheet (.sdocx)</a></p>
+            <p class="muted">Three pages with two boxes for every letter, digit, punctuation mark and accent.</p>
+          </li>
+          <li>
+            <h3>Fill it in with Samsung Notes</h3>
+            <p>Open the sheet with Samsung Notes. Write each character twice, once in each box, sitting on the blue line. Use your usual pen and size, and any ink colour except grey or light blue.</p>
+          </li>
+          <li>
+            <h3>Export the note</h3>
+            <p>In Samsung Notes, share or save the note as a <strong>Samsung Notes file (.sdocx)</strong>, not as a PDF or image.</p>
+          </li>
+          <li>
+            <h3>Upload it here</h3>
+            <label class="file-drop" for="sheet-file">
+              <span>Choose the filled-in sheet (.sdocx)</span>
+              <input type="file" id="sheet-file" accept=".sdocx,application/octet-stream">
+            </label>
+            <p class="status" id="sheet-status" role="status" aria-live="polite"></p>
+          </li>
+        </ol>
+
+        <div id="sheet-result" hidden>
+          <h3>Your font</h3>
+          <ul class="report" id="sheet-report"></ul>
+          <canvas id="alphabet" class="alphabet" role="img" aria-label="Preview of every character of the new font"></canvas>
+          <div class="row">
+            <div class="field">
+              <label for="font-name">Font name</label>
+              <input type="text" id="font-name" maxlength="60" value="My handwriting">
+            </div>
+            <button type="button" class="btn" id="save-font">Save font</button>
+            <button type="button" class="btn ghost" id="export-new-font">Download .json</button>
+          </div>
+        </div>
+
+        </div>
+
+        <div class="hand-side">
+        <h3>Saved fonts</h3>
+        <p class="muted">Saved in this browser on this device. Download a font as .json to keep a copy or use it on another device.</p>
+        <ul class="font-list" id="font-list"></ul>
+        <label class="file-drop small" for="font-import">
+          <span>Import a font (.json)</span>
+          <input type="file" id="font-import" accept=".json,application/json">
+        </label>
+        <p class="status" id="fonts-status" role="status" aria-live="polite"></p>
+        </div>
+        </div>
+      </div>
+
+      <!-- Convert -->
+      <div class="panel" role="tabpanel" id="panel-convert" aria-labelledby="tab-convert" hidden>
+        <div class="app-grid">
+          <div class="controls">
+            <p>Turn line drawings into editable strokes, the way a pen plotter would draw them. Outlines become strokes; filled areas are not filled in.</p>
+            <label class="file-drop" for="vec-file">
+              <span>Choose an SVG or PDF drawing</span>
+              <input type="file" id="vec-file" accept=".svg,.pdf,image/svg+xml,application/pdf">
+            </label>
+            <div class="row">
+              <label class="check"><input type="checkbox" id="vec-fit" checked> Fit to page</label>
+              <div class="field">
+                <label for="vec-paper">Paper</label>
+                <select id="vec-paper">
+                  <option value="plain" selected>Plain</option>
+                  <option value="lines">Lines</option>
+                  <option value="grid">Grid</option>
+                  <option value="dots">Dots</option>
+                </select>
+              </div>
+            </div>
+            <div class="row">
+              <div class="field">
+                <label for="vec-pen">Pen width <output id="vec-pen-out" for="vec-pen"></output></label>
+                <input type="range" id="vec-pen" min="0.1" max="1.4" step="0.05" value="0.35">
+              </div>
+              <div class="field">
+                <label for="vec-color">Ink colour</label>
+                <input type="color" id="vec-color" value="#1a1a1a">
+              </div>
+            </div>
+            <p class="status" id="vec-status" role="status" aria-live="polite"></p>
+          </div>
+          <div class="preview-col">
+            <div class="page-nav">
+              <button type="button" class="btn ghost small" id="vec-prev" aria-label="Previous page">Prev</button>
+              <span id="vec-counter" role="status" aria-live="polite">No drawing yet</span>
+              <button type="button" class="btn ghost small" id="vec-next" aria-label="Next page">Next</button>
+            </div>
+            <div class="stage">
+              <canvas id="vec-preview" class="page-canvas" role="img" aria-label="Preview of the converted drawing"></canvas>
+            </div>
+            <p class="limit" id="vec-limit" role="status" hidden></p>
+            <div class="download-bar">
+              <div class="downloads">
+                <button type="button" class="btn" id="vec-dl" disabled>Download .sdocx</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      </div>
+
+      <div class="license-box" id="license-box" hidden>
+        <h3>Pro licence</h3>
+        <p id="license-state" role="status" aria-live="polite"></p>
+        <form class="row" id="license-form">
+          <div class="field">
+            <label for="license-key">Licence key</label>
+            <input type="text" id="license-key" autocomplete="off" spellcheck="false">
+          </div>
+          <button type="submit" class="btn">Activate</button>
+          <button type="button" class="btn ghost" id="license-forget" hidden>Remove from this device</button>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <section id="sources" class="sec">
+    <div class="wrap spread">
+      <div class="margin"><p class="margin-note hand" data-hand="script" data-seed="8" aria-hidden="true">pick your ink</p></div>
+      <div class="body">
+        <h2>Three ways to get ink</h2>
+        <article class="source source--fonts">
+          <div class="source-text">
+            <h3>Built-in single-line fonts</h3>
+            <p>Four classic single-stroke fonts (sans, script, cursive and roman), free to use. Natural variation, slant and seed make every page look hand-made.</p>
+          </div>
+          <ul class="specimens" aria-hidden="true">
+            <li><span class="label">Sans</span><span class="hand" data-hand="sans" data-seed="31">Pack list: tent, stove, map</span></li>
+            <li><span class="label">Script</span><span class="hand" data-hand="script" data-seed="32">Dear Anna, thank you for the book</span></li>
+            <li><span class="label">Cursive</span><span class="hand" data-hand="cursive" data-seed="33">Journal: first snow this morning</span></li>
+            <li><span class="label">Roman</span><span class="hand" data-hand="roman" data-seed="34">Chapter 4, The Harbour</span></li>
+          </ul>
+        </article>
+        <div class="source-pair">
+          <article class="source">
+            <div class="specimen" data-specimen="sheet" data-font="cursive" data-chars="a b g k R 7" aria-hidden="true"></div>
+            <h3>Your own handwriting</h3>
+            <p>Fill in a three-page sample sheet in Samsung Notes and upload the export. TypeToInk keeps both samples of every character and alternates between them.</p>
+          </article>
+          <article class="source">
+            <div class="specimen" data-specimen="plotter" aria-hidden="true"></div>
+            <h3>SVG and PDF drawings</h3>
+            <p>Convert line art and pen-plotter drawings into strokes you can edit, recolour and erase in Samsung Notes.</p>
+          </article>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="privacy" class="sec">
+    <div class="wrap spread">
+      <div class="margin"><p class="margin-note hand" data-hand="script" data-seed="14" aria-hidden="true">stays with you</p></div>
+      <div class="body split">
+        <h2>Private by design</h2>
+        <div>
+          <ul class="ticks">
+            <li>Processed in your browser: your text, handwriting sheet and drawings are never uploaded.</li>
+            <li>No account, no cookies, no analytics.</li>
+            <li>Your handwriting fonts are saved only in this browser, and you can download or delete them at any time.</li>
+          </ul>
+          <p class="fine">Details in the <a href="privacy.html">privacy notice</a>.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="open-help" class="sec">
+    <div class="wrap spread">
+      <div class="margin"><p class="margin-note hand" data-hand="script" data-seed="17" aria-hidden="true">on your tablet</p></div>
+      <div class="body">
+        <div class="index-card">
+          <h2>How to open the file in Samsung Notes</h2>
+          <ol>
+            <li>Download the .sdocx file on your Galaxy tablet or phone (or copy it there).</li>
+            <li>Open <strong>My Files</strong>, find the file in Downloads and tap it, then choose Samsung Notes. In Samsung Notes you can also use <strong>Import</strong> from the menu.</li>
+            <li>The note opens with your text as pen strokes. Select them with the lasso to move, resize or recolour them, or erase single letters.</li>
+          </ol>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="pricing" class="sec">
+    <div class="wrap spread">
+      <div class="margin"><p class="margin-note hand" data-hand="script" data-seed="19" aria-hidden="true">pay once</p></div>
+      <div class="body">
+        <h2>Pricing</h2>
+        <div class="tiers">
+          <article class="tier">
+            <h3>Free</h3>
+            <p class="price">0 EUR</p>
+            <p class="fine">No account needed.</p>
+            <ul class="ticks">
+              <li>All built-in fonts</li>
+              <li>SVG and PDF drawing converter</li>
+              <li>One saved handwriting font</li>
+              <li>Notes of up to one page, 3 downloads a day</li>
+            </ul>
+          </article>
+          <article class="tier tier--pro">
+            <h3>Pro</h3>
+            <span class="hand red price-note" data-hand="script" data-seed="41" aria-hidden="true">launch price</span>
+            <p class="price"><span id="price-launch">9.99 EUR</span> <span class="was">regular <span id="price-regular">14.99 EUR</span></span></p>
+            <p class="fine">One-time payment, no subscription.</p>
+            <ul class="ticks">
+              <li>Unlimited pages per note</li>
+              <li>Unlimited saved handwriting fonts</li>
+              <li>Multi-page PDF import</li>
+              <li>Everything in Free</li>
+            </ul>
+            <p class="buy"><a class="btn" id="buy" href="#pricing" aria-disabled="true">Coming soon</a></p>
+            <p class="fine" id="buy-note">During the beta every feature is free.</p>
+          </article>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="faq" class="sec">
+    <div class="wrap spread">
+      <div class="margin"><p class="margin-note hand" data-hand="script" data-seed="23" aria-hidden="true">good to know</p></div>
+      <div class="body split split--faq">
+        <h2>Questions</h2>
+        <div class="faq">
+          <details>
+            <summary>Are the letters really editable?</summary>
+            <p>Yes. Every letter is made of ordinary pen strokes, the same kind of object Samsung Notes creates when you write with the S Pen. You can lasso, move, resize, recolour and erase them.</p>
+          </details>
+          <details>
+            <summary>Is anything uploaded to a server?</summary>
+            <p>No. The page is static and all processing runs in your browser. The only network request the app can make is a licence check, which sends just your licence key to the payment provider when you activate Pro.</p>
+          </details>
+          <details>
+            <summary>Which characters are supported?</summary>
+            <p>The built-in fonts cover the printable ASCII characters, and accented letters such as é, č, ü and å are composed from a base letter and an accent. Handwriting fonts contain the characters you wrote on the sheet. Characters a font cannot draw are listed above the preview.</p>
+          </details>
+          <details>
+            <summary>Which devices work?</summary>
+            <p>Any modern browser can create the files: on a Galaxy tablet, phone or a computer. To open and edit the notes you need Samsung Notes.</p>
+          </details>
+          <details>
+            <summary>What if Samsung Notes changes its file format?</summary>
+            <p>The .sdocx format is not publicly documented; TypeToInk is based on independent community research into it. If an update changes the format, we will update the tool. Keep the text you typed so you can make the note again.</p>
+          </details>
+          <details>
+            <summary>Can I make a font from someone else's handwriting?</summary>
+            <p>No. Use your own handwriting or the built-in fonts, and never imitate another person's writing or signature. See the <a href="terms.html">terms</a>.</p>
+          </details>
+          <details>
+            <summary>Is there a library for developers?</summary>
+            <p>Yes, the open-source Python library: <code>pip install typetoink</code>. Source on <a href="https://github.com/typetoink/typetoink" rel="noopener">GitHub</a>.</p>
+          </details>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="credits" class="sec sec--colophon">
+    <div class="wrap spread">
+      <div class="margin"><p class="margin-note hand" data-hand="script" data-seed="27" aria-hidden="true">with thanks</p></div>
+      <div class="body colophon">
+        <h2>About and credits</h2>
+        <div class="colophon-text">
+          <p>TypeToInk is an independent project. The library is open source: <a href="https://github.com/typetoink/typetoink" rel="noopener">github.com/typetoink/typetoink</a>.</p>
+          <p>File format research: <a href="https://github.com/twangodev/sdocx" rel="noopener">twangodev/sdocx</a> (GPL-3.0).</p>
+          <p>Built-in fonts: the Hershey fonts. <span id="hershey-notice">The Hershey Fonts were originally created by Dr. A. V. Hershey while working at the U. S. National Bureau of Standards. The format of the Font data in this distribution was originally created by James Hurt, Cognition, Inc., 900 Technology Park Drive, Billerica, MA 01821.</span></p>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <nav aria-label="Footer">
+      <a href="privacy.html">Privacy</a>
+      <a href="terms.html">Terms</a>
+      <a href="https://github.com/typetoink/typetoink" rel="noopener">GitHub</a>
+      <a href="#credits">Credits</a>
+    </nav>
+    <p>TypeToInk is not affiliated with, endorsed by or sponsored by Samsung. Samsung Notes is a trademark of Samsung Electronics Co., Ltd.</p>
+  </div>
+</footer>
+</body>
+</html>

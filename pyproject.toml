@@ -1,0 +1,36 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "typetoink"
+version = "0.1.0"
+description = "Write editable Samsung Notes (.sdocx) files with real pen strokes: text in stroke fonts or your own handwriting, images, vector drawings."
+readme = "README.md"
+license = {text = "MIT"}
+requires-python = ">=3.9"
+keywords = ["samsung notes", "sdocx", "handwriting", "stroke font", "hershey", "pen plotter", "s pen"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "Intended Audience :: End Users/Desktop",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Topic :: Multimedia :: Graphics :: Graphics Conversion",
+    "Topic :: Text Processing :: Fonts",
+]
+
+[project.urls]
+Homepage = "https://typetoink.github.io/typetoink/"
+Source = "https://github.com/typetoink/typetoink"
+Issues = "https://github.com/typetoink/typetoink/issues"
+
+[project.scripts]
+typetoink = "typetoink.__main__:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+typetoink = ["fonts/*.json"]

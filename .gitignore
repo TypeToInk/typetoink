@@ -1,0 +1,17 @@
+__pycache__/
+*.pyc
+*.egg-info/
+build/
+dist/
+.venv/
+.pytest_cache/
+*.sdocx
+!web/assets/*.sdocx
+!examples/*.sdocx
+/out/
+# business notes stay private
+docs/RESEARCH.md
+docs/PLAN.md
+docs/LAUNCH.md
+docs/SOCIAL.md
+marketing/
