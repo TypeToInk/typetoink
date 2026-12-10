@@ -7,13 +7,32 @@
 <meta name="referrer" content="no-referrer">
 <title>TypeToInk: typed text as editable pen strokes for Samsung Notes</title>
 <meta name="description" content="Type text and download a Samsung Notes file with real, editable pen strokes. Built-in single-line fonts, your own handwriting, or SVG and PDF drawings. Everything runs in your browser.">
+<link rel="canonical" href="https://typetoink.github.io/typetoink/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="TypeToInk">
+<meta property="og:locale" content="en_GB">
+<meta property="og:title" content="TypeToInk: typed text as editable pen strokes for Samsung Notes">
+<meta property="og:description" content="Type text and download a Samsung Notes file with real, editable pen strokes. Built-in single-line fonts, your own handwriting, or SVG and PDF drawings. Everything runs in your browser.">
+<meta property="og:url" content="https://typetoink.github.io/typetoink/">
+<meta property="og:image" content="https://typetoink.github.io/typetoink/assets/og.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Typed text, real ink: handwriting drawn in pen strokes on ruled paper">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="TypeToInk: typed text as editable pen strokes for Samsung Notes">
+<meta name="twitter:description" content="Type text and download a Samsung Notes file with real, editable pen strokes. Built-in single-line fonts, your own handwriting, or SVG and PDF drawings. Everything runs in your browser.">
+<meta name="twitter:image" content="https://typetoink.github.io/typetoink/assets/og.png">
+<meta name="twitter:image:alt" content="Typed text, real ink: handwriting drawn in pen strokes on ruled paper">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#f5f1e8" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#201e1a" media="(prefers-color-scheme: dark)">
-<link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT,WONK@0,9..144,300..700,0..100,0..1;1,9..144,300..700,0..100,0..1&amp;family=IBM+Plex+Mono:wght@400;500&amp;family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&amp;display=swap">
 <link rel="stylesheet" href="css/style.css">
+<noscript><link rel="stylesheet" href="css/noscript.css"></noscript>
 <script type="module" src="js/app.js"></script>
 <script type="module" src="js/ink.js"></script>
 </head>
@@ -22,7 +41,7 @@
 
 <header class="site-header">
   <div class="wrap bar">
-    <a class="brand" href="./" aria-label="TypeToInk home"><img src="assets/logo.svg" alt="" width="30" height="30"><span>TypeToInk</span></a>
+    <a class="brand" href="./" aria-label="TypeToInk home"><svg class="brand-mark" viewBox="0 0 64 64" width="30" height="30" aria-hidden="true" focusable="false"><path class="brand-line" d="M11 54.5c5 5 12 4.5 19 2.8s15-2.3 23 .7"/><path class="brand-nib" fill-rule="evenodd" transform="rotate(45 32 32)" d="M26 3h12l1.5 10c7 6 9 13 8.5 19-3 9-10 17-16 28-6-11-13-19-16-28-.5-6 1.5-13 8.5-19zM32 26.5a3.5 3.5 0 1 0 .01 0zM31.1 34h1.8l-.5 24h-.8z"/></svg><span>TypeToInk</span></a>
     <nav aria-label="Main">
       <a href="#how">How it works</a>
       <a href="#pricing">Pricing</a>
@@ -61,7 +80,7 @@ Write to Grandma about the plum jam.</pre>
           <div class="sheet" id="hero-demo" role="img" aria-label="The same note written out in handwriting on ruled paper, stroke by stroke" data-delay="1700" data-postscript="every letter is a pen stroke">
             <p class="demo-fallback">Saturday. Farmers market at nine. Repot the basil and the mint. Write to Grandma about the plum jam.</p>
           </div>
-          <p class="demo-caption"><span id="demo-count"></span>Drawn live by the same code that writes your note. <button type="button" class="link" id="demo-again" hidden>Write it again</button></p>
+          <p class="demo-caption"><span class="js-only"><span id="demo-count"></span>Drawn live by the same code that writes your note.</span><noscript>With scripts on, this note is written out stroke by stroke by the same code that writes yours.</noscript> <button type="button" class="link" id="demo-again" hidden>Write it again</button></p>
         </div>
       </div>
     </div>
@@ -209,6 +228,7 @@ Write to Grandma about the plum jam.</pre>
             <div class="download-bar">
               <div class="downloads">
                 <button type="button" class="btn" id="dl-sdocx">Download .sdocx</button>
+                <span class="also" aria-hidden="true">Also as</span>
                 <button type="button" class="btn ghost" id="dl-pdf">PDF</button>
                 <button type="button" class="btn ghost" id="dl-svg">SVG (this page)</button>
               </div>
@@ -353,6 +373,7 @@ Write to Grandma about the plum jam.</pre>
           <div class="source-text">
             <h3>Built-in single-line fonts</h3>
             <p>Four classic single-stroke fonts (sans, script, cursive and roman), free to use. Natural variation, slant and seed make every page look hand-made.</p>
+            <p class="more"><a class="link" href="samsung-notes-text-to-handwriting.html">Guide: typed text to handwriting</a></p>
           </div>
           <ul class="specimens" aria-hidden="true">
             <li><span class="label">Sans</span><span class="hand" data-hand="sans" data-seed="31">Pack list: tent, stove, map</span></li>
@@ -363,14 +384,16 @@ Write to Grandma about the plum jam.</pre>
         </article>
         <div class="source-pair">
           <article class="source">
-            <div class="specimen" data-specimen="sheet" data-font="cursive" data-chars="a b g k R 7" aria-hidden="true"></div>
+            <div class="specimen" data-specimen="sheet" data-font="cursive" data-chars="a b g k R 7" aria-hidden="true"><noscript><img class="spec-fallback spec-fallback--page" src="assets/sheet-page.svg" alt="" width="212" height="300"></noscript></div>
             <h3>Your own handwriting</h3>
             <p>Fill in a three-page sample sheet in Samsung Notes and upload the export. TypeToInk keeps both samples of every character and alternates between them.</p>
+            <p class="more"><a class="link" href="handwriting-font-samsung-notes.html">Guide: make your handwriting font</a></p>
           </article>
           <article class="source">
-            <div class="specimen" data-specimen="plotter" aria-hidden="true"></div>
+            <div class="specimen" data-specimen="plotter" aria-hidden="true"><noscript><img class="spec-fallback" src="assets/sample-plotter.svg" alt="" width="300" height="300"></noscript></div>
             <h3>SVG and PDF drawings</h3>
             <p>Convert line art and pen-plotter drawings into strokes you can edit, recolour and erase in Samsung Notes.</p>
+            <p class="more"><a class="link" href="svg-to-samsung-notes.html">Guide: SVG and PDF to strokes</a></p>
           </article>
         </div>
       </div>
@@ -381,15 +404,16 @@ Write to Grandma about the plum jam.</pre>
     <div class="wrap spread">
       <div class="margin"><p class="margin-note hand" data-hand="script" data-seed="14" aria-hidden="true">stays with you</p></div>
       <div class="body split">
-        <h2>Private by design</h2>
-        <div>
-          <ul class="ticks">
-            <li>Processed in your browser: your text, handwriting sheet and drawings are never uploaded.</li>
-            <li>No account, no cookies, no analytics.</li>
-            <li>Your handwriting fonts are saved only in this browser, and you can download or delete them at any time.</li>
-          </ul>
+        <div class="split-head">
+          <h2>Private by design</h2>
+          <p class="lead">Nothing you type, write or draw leaves your device. The site is a set of static files, and all the work happens in your browser.</p>
           <p class="fine">Details in the <a href="privacy.html">privacy notice</a>.</p>
         </div>
+        <ul class="ticks">
+          <li>Processed in your browser: your text, handwriting sheet and drawings are never uploaded.</li>
+          <li>No account, no cookies, no analytics.</li>
+          <li>Your handwriting fonts are saved only in this browser, and you can download or delete them at any time.</li>
+        </ul>
       </div>
     </div>
   </section>
@@ -502,12 +526,21 @@ Write to Grandma about the plum jam.</pre>
 
 <footer class="site-footer">
   <div class="wrap">
-    <nav aria-label="Footer">
-      <a href="privacy.html">Privacy</a>
-      <a href="terms.html">Terms</a>
-      <a href="https://github.com/typetoink/typetoink" rel="noopener">GitHub</a>
-      <a href="#credits">Credits</a>
-    </nav>
+    <div class="foot-links">
+      <nav aria-label="Guides">
+        <span class="label">Guides</span>
+        <a href="samsung-notes-text-to-handwriting.html">Typed text to handwriting</a>
+        <a href="handwriting-font-samsung-notes.html">Your handwriting as a font</a>
+        <a href="svg-to-samsung-notes.html">SVG and PDF to strokes</a>
+      </nav>
+      <nav aria-label="Footer">
+        <span class="label">TypeToInk</span>
+        <a href="privacy.html">Privacy</a>
+        <a href="terms.html">Terms</a>
+        <a href="https://github.com/typetoink/typetoink" rel="noopener">GitHub</a>
+        <a href="#credits">Credits</a>
+      </nav>
+    </div>
     <p>TypeToInk is not affiliated with, endorsed by or sponsored by Samsung. Samsung Notes is a trademark of Samsung Electronics Co., Ltd.</p>
   </div>
 </footer>

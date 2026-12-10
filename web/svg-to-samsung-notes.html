@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>SVG and PDF line art to Samsung Notes pen strokes - TypeToInk</title>
+<meta name="description" content="Convert pen-plotter drawings and line-art SVG or PDF files into editable pen strokes in a Samsung Notes file. Paths, curves, arcs, transforms and basic shapes are supported; fills are ignored.">
+<link rel="canonical" href="https://typetoink.github.io/typetoink/svg-to-samsung-notes.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="TypeToInk">
+<meta property="og:locale" content="en_GB">
+<meta property="og:title" content="SVG and PDF line art to Samsung Notes pen strokes">
+<meta property="og:description" content="Convert pen-plotter drawings and line-art SVG or PDF files into editable pen strokes in a Samsung Notes file. Paths, curves, arcs, transforms and basic shapes are supported; fills are ignored.">
+<meta property="og:url" content="https://typetoink.github.io/typetoink/svg-to-samsung-notes.html">
+<meta property="og:image" content="https://typetoink.github.io/typetoink/assets/og.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Typed text, real ink: handwriting drawn in pen strokes on ruled paper">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="SVG and PDF line art to Samsung Notes pen strokes">
+<meta name="twitter:description" content="Convert pen-plotter drawings and line-art SVG or PDF files into editable pen strokes in a Samsung Notes file. Paths, curves, arcs, transforms and basic shapes are supported; fills are ignored.">
+<meta name="twitter:image" content="https://typetoink.github.io/typetoink/assets/og.png">
+<meta name="twitter:image:alt" content="Typed text, real ink: handwriting drawn in pen strokes on ruled paper">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#f5f1e8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#201e1a" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT,WONK@0,9..144,300..700,0..100,0..1;1,9..144,300..700,0..100,0..1&amp;family=IBM+Plex+Mono:wght@400;500&amp;family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&amp;display=swap">
+<link rel="stylesheet" href="css/style.css">
+<noscript><link rel="stylesheet" href="css/noscript.css"></noscript>
+<script type="module" src="js/ink.js"></script>
+</head>
+<body>
+<a class="skip" href="#content">Skip to the content</a>
+
+<header class="site-header">
+  <div class="wrap bar">
+    <a class="brand" href="./" aria-label="TypeToInk home"><svg class="brand-mark" viewBox="0 0 64 64" width="30" height="30" aria-hidden="true" focusable="false"><path class="brand-line" d="M11 54.5c5 5 12 4.5 19 2.8s15-2.3 23 .7"/><path class="brand-nib" fill-rule="evenodd" transform="rotate(45 32 32)" d="M26 3h12l1.5 10c7 6 9 13 8.5 19-3 9-10 17-16 28-6-11-13-19-16-28-.5-6 1.5-13 8.5-19zM32 26.5a3.5 3.5 0 1 0 .01 0zM31.1 34h1.8l-.5 24h-.8z"/></svg><span>TypeToInk</span></a>
+    <nav aria-label="Main">
+      <a href="./#how">How it works</a>
+      <a href="./#pricing">Pricing</a>
+      <a href="./#faq">Questions</a>
+      <a class="btn small" href="./#app">Open the app</a>
+    </nav>
+  </div>
+</header>
+
+<main id="content">
+  <section class="hero hero--guide" aria-labelledby="page-title">
+    <div class="wrap spread">
+      <div class="margin"></div>
+      <div class="body">
+        <p class="label kicker"><a href="./">TypeToInk</a> / Guide</p>
+        <div class="hero-head">
+          <h1 id="page-title">SVG line art to <span class="hand-row"><span class="hand" data-hand="script" data-size="0.9" data-seed="5" data-delay="250" data-ms="1300" data-underline="red">editable strokes</span></span> in Samsung Notes</h1>
+          <div class="hero-say">
+            <p class="lead">Put a PDF or a picture into Samsung Notes and it stays a picture: you can write over it, but you cannot edit its lines. TypeToInk redraws the lines of your file as pen strokes, the way a pen plotter would, so each one can be erased, recoloured and moved.</p>
+            <p class="cta"><a class="btn" href="./#app">Open the app</a> <a class="link" href="#supported">See what is converted</a></p>
+            <p class="fine">The converter is part of the free version. Your drawing is never uploaded.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="demo" class="sec">
+    <div class="wrap spread">
+      <div class="margin"><p class="margin-note hand" data-hand="script" data-seed="3" aria-hidden="true">drawn by code</p></div>
+      <div class="body">
+        <h2>A drawing, converted</h2>
+        <div class="plate-figure">
+          <div class="plate">
+            <div data-specimen="svg" data-src="assets/sample-plotter.svg" data-count="svg-count" role="img" aria-label="A compass rose in fine lines, drawn stroke by stroke"><noscript><img src="assets/sample-plotter.svg" alt="" width="180" height="180"></noscript></div>
+          </div>
+          <div class="plate-notes">
+            <p class="label">Sample file, converted on this page</p>
+            <p class="count" id="svg-count">108 pen strokes, 4,375 points.</p>
+            <p>This compass rose is an ordinary SVG file: circles and a rectangle, tick lines turned around the centre, a wavy band of Bézier curves, arcs, a star polygon, and ellipses inside nested groups.</p>
+            <p>What you see was converted by the same code as the app and drawn one stroke after another.</p>
+            <p><a class="link" href="assets/sample-plotter.svg" download="typetoink-sample.svg">Download the sample SVG</a></p>
+            <p class="fine">Drop it into the Convert drawings tab to try the whole route.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="steps" class="sec">
+    <div class="wrap spread">
+      <div class="margin"><p class="margin-note hand" data-hand="script" data-seed="5" aria-hidden="true">three steps</p></div>
+      <div class="body">
+        <h2>How to convert a drawing</h2>
+        <ol class="ledger">
+          <li>
+            <span class="num hand" data-hand="script" data-seed="2" aria-hidden="true">1</span>
+            <h3>Export</h3>
+            <p>Save your drawing as SVG, or as a vector PDF. Convert any text to outlines first.</p>
+          </li>
+          <li>
+            <span class="num hand" data-hand="script" data-seed="4" aria-hidden="true">2</span>
+            <h3>Convert</h3>
+            <p>In the app, open the <strong>Convert drawings</strong> tab and choose the file. Set the pen width, ink colour and paper, and decide whether to fit the drawing to the page.</p>
+          </li>
+          <li>
+            <span class="num hand" data-hand="script" data-seed="6" aria-hidden="true">3</span>
+            <h3>Open and edit</h3>
+            <p>Download the Samsung Notes file (<span class="file">.sdocx</span>) and open it on your tablet or phone. Every line is a pen stroke.</p>
+          </li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <section id="supported" class="sec">
+    <div class="wrap spread">
+      <div class="margin"><p class="margin-note hand" data-hand="script" data-seed="11" aria-hidden="true">the fine print</p></div>
+      <div class="body">
+        <h2>What is converted</h2>
+        <dl class="specs">
+          <div><dt>Paths</dt><dd>Every path command: move, line, horizontal and vertical lines, cubic and quadratic Bézier curves with their smooth shorthands, elliptical arcs and close path, absolute or relative.</dd></div>
+          <div><dt>Curves and arcs</dt><dd>Flattened into short straight segments, fine enough to look smooth on the page.</dd></div>
+          <div><dt>Shapes</dt><dd>Line, polyline, polygon, rect, circle and ellipse. Each outline becomes one stroke. Rounded rectangle corners are drawn square.</dd></div>
+          <div><dt>Transforms</dt><dd>Translate, scale, rotate, skewX, skewY and matrix, on any element and through nested groups.</dd></div>
+          <div><dt>Size and units</dt><dd>The viewBox, and a width and height in mm, cm, in, pt, pc or px, set the real size. Fit to page scales the drawing onto A4 with a 15 mm margin; untick it to keep the original size and position.</dd></div>
+          <div><dt>PDF</dt><dd>Vector PDFs with plain or Flate-compressed page content: lines, Bézier curves and rectangles. The free version imports the first page, Pro imports every page.</dd></div>
+        </dl>
+        <h3 class="sub">What is left out</h3>
+        <dl class="specs specs--out">
+          <div><dt>Fills</dt><dd>Filled areas are not filled in. A filled shape comes out as its outline, the way a plotter would draw it.</dd></div>
+          <div><dt>Text</dt><dd>Text elements are skipped. Convert text to paths in your drawing program before you export.</dd></div>
+          <div><dt>Pictures</dt><dd>Photos and other embedded images are skipped, in SVG and in PDF. Nothing is traced.</dd></div>
+          <div><dt>Colours and line styles</dt><dd>Stroke colours, widths and dashes in the file are ignored. The whole drawing gets the one pen width and ink colour you choose, and you can recolour parts later in Samsung Notes.</dd></div>
+          <div><dt>Clones and effects</dt><dd>Clip paths, masks, patterns, markers and symbols are skipped, and so are <code>use</code> copies. Unlink clones before you export. Reusable form objects in PDFs are not followed.</dd></div>
+          <div><dt>Very large files</dt><dd>Files over 50 MB are refused.</dd></div>
+        </dl>
+      </div>
+    </div>
+  </section>
+
+  <section id="tips" class="sec">
+    <div class="wrap spread">
+      <div class="margin"><p class="margin-note hand" data-hand="script" data-seed="14" aria-hidden="true">worth knowing</p></div>
+      <div class="body split">
+        <div class="split-head">
+          <h2>Tips for clean results</h2>
+          <p class="lead">Think like a plotter: one pen, lines only.</p>
+        </div>
+        <ul class="ticks">
+          <li>Single-line art converts best: plotter files, technical drawings, hatching and centreline traces.</li>
+          <li>For shading, use hatch lines instead of fills.</li>
+          <li>Text set in an ordinary font comes out as letter outlines. A single-line font gives letters that are drawn once.</li>
+          <li>Leave Fit to page on unless your file is already laid out for A4.</li>
+          <li>Very dense drawings make large notes. Simplify the paths first if a note feels heavy.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section id="faq" class="sec">
+    <div class="wrap spread">
+      <div class="margin"><p class="margin-note hand" data-hand="script" data-seed="23" aria-hidden="true">good to know</p></div>
+      <div class="body split split--faq">
+        <h2>Questions</h2>
+        <div class="faq">
+          <details>
+            <summary>Will filled shapes be filled in?</summary>
+            <p>No. Only outlines are drawn. If you need a dark area, fill it with hatch lines in your drawing program before you export.</p>
+          </details>
+          <details>
+            <summary>Can I colour parts of the drawing afterwards?</summary>
+            <p>Yes. In Samsung Notes, select strokes with the lasso and change their colour, as you would with your own handwriting.</p>
+          </details>
+          <details>
+            <summary>Does it trace photos or scans?</summary>
+            <p>No. There is no image tracing. The file has to contain vector lines already, so a scanned PDF gives an empty page.</p>
+          </details>
+          <details>
+            <summary>Which programs make suitable files?</summary>
+            <p>Any that export plain SVG or vector PDF: vector drawing programs, CAD tools and plotter software. In Inkscape, Path, then Object to Path turns text and live shapes into plain paths.</p>
+          </details>
+          <details>
+            <summary>What about PDFs with several pages?</summary>
+            <p>The free version imports the first page. Pro imports every page into one note. See <a href="./#pricing">pricing</a>.</p>
+          </details>
+          <details>
+            <summary>Is my drawing uploaded?</summary>
+            <p>No. The file is read and converted in your browser. Details are in the <a href="privacy.html">privacy notice</a>.</p>
+          </details>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="more" class="sec">
+    <div class="wrap spread">
+      <div class="margin"><p class="margin-note hand" data-hand="script" data-seed="27" aria-hidden="true">keep going</p></div>
+      <div class="body">
+        <h2>Where next</h2>
+        <ul class="guides">
+          <li>
+            <a href="./#app">Open the app</a>
+            <p>It runs in this browser. No account, and nothing is uploaded.</p>
+          </li>
+          <li>
+            <a href="samsung-notes-text-to-handwriting.html">Typed text to handwriting</a>
+            <p>Type or paste, pick a font and paper, and get a note written in pen strokes.</p>
+          </li>
+          <li>
+            <a href="handwriting-font-samsung-notes.html">Your handwriting as a font</a>
+            <p>Fill in a sample sheet with your S Pen. No printer, no scanner.</p>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="foot-links">
+      <nav aria-label="Guides">
+        <span class="label">Guides</span>
+        <a href="samsung-notes-text-to-handwriting.html">Typed text to handwriting</a>
+        <a href="handwriting-font-samsung-notes.html">Your handwriting as a font</a>
+        <a href="svg-to-samsung-notes.html" aria-current="page">SVG and PDF to strokes</a>
+      </nav>
+      <nav aria-label="Footer">
+        <span class="label">TypeToInk</span>
+        <a href="./">Home</a>
+        <a href="privacy.html">Privacy</a>
+        <a href="terms.html">Terms</a>
+        <a href="https://github.com/typetoink/typetoink" rel="noopener">GitHub</a>
+        <a href="./#credits">Credits</a>
+      </nav>
+    </div>
+    <p>TypeToInk is not affiliated with, endorsed by or sponsored by Samsung. Samsung Notes is a trademark of Samsung Electronics Co., Ltd.</p>
+  </div>
+</footer>
+</body>
+</html>

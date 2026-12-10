@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>Typed text to handwriting in Samsung Notes - TypeToInk</title>
+<meta name="description" content="Samsung Notes turns handwriting into text, but not text into handwriting. TypeToInk writes what you type as editable pen strokes in a Samsung Notes file, in your browser.">
+<link rel="canonical" href="https://typetoink.github.io/typetoink/samsung-notes-text-to-handwriting.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="TypeToInk">
+<meta property="og:locale" content="en_GB">
+<meta property="og:title" content="Typed text to handwriting in Samsung Notes">
+<meta property="og:description" content="Samsung Notes turns handwriting into text, but not text into handwriting. TypeToInk writes what you type as editable pen strokes in a Samsung Notes file, in your browser.">
+<meta property="og:url" content="https://typetoink.github.io/typetoink/samsung-notes-text-to-handwriting.html">
+<meta property="og:image" content="https://typetoink.github.io/typetoink/assets/og.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Typed text, real ink: handwriting drawn in pen strokes on ruled paper">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Typed text to handwriting in Samsung Notes">
+<meta name="twitter:description" content="Samsung Notes turns handwriting into text, but not text into handwriting. TypeToInk writes what you type as editable pen strokes in a Samsung Notes file, in your browser.">
+<meta name="twitter:image" content="https://typetoink.github.io/typetoink/assets/og.png">
+<meta name="twitter:image:alt" content="Typed text, real ink: handwriting drawn in pen strokes on ruled paper">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#f5f1e8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#201e1a" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT,WONK@0,9..144,300..700,0..100,0..1;1,9..144,300..700,0..100,0..1&amp;family=IBM+Plex+Mono:wght@400;500&amp;family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&amp;display=swap">
+<link rel="stylesheet" href="css/style.css">
+<noscript><link rel="stylesheet" href="css/noscript.css"></noscript>
+<script type="module" src="js/ink.js"></script>
+</head>
+<body>
+<a class="skip" href="#content">Skip to the content</a>
+
+<header class="site-header">
+  <div class="wrap bar">
+    <a class="brand" href="./" aria-label="TypeToInk home"><svg class="brand-mark" viewBox="0 0 64 64" width="30" height="30" aria-hidden="true" focusable="false"><path class="brand-line" d="M11 54.5c5 5 12 4.5 19 2.8s15-2.3 23 .7"/><path class="brand-nib" fill-rule="evenodd" transform="rotate(45 32 32)" d="M26 3h12l1.5 10c7 6 9 13 8.5 19-3 9-10 17-16 28-6-11-13-19-16-28-.5-6 1.5-13 8.5-19zM32 26.5a3.5 3.5 0 1 0 .01 0zM31.1 34h1.8l-.5 24h-.8z"/></svg><span>TypeToInk</span></a>
+    <nav aria-label="Main">
+      <a href="./#how">How it works</a>
+      <a href="./#pricing">Pricing</a>
+      <a href="./#faq">Questions</a>
+      <a class="btn small" href="./#app">Open the app</a>
+    </nav>
+  </div>
+</header>
+
+<main id="content">
+  <section class="hero hero--guide" aria-labelledby="page-title">
+    <div class="wrap spread">
+      <div class="margin"></div>
+      <div class="body">
+        <p class="label kicker"><a href="./">TypeToInk</a> / Guide</p>
+        <div class="hero-head">
+          <h1 id="page-title">Turn typed text into <span class="hand-row"><span class="hand" data-hand="script" data-size="0.9" data-seed="12" data-delay="250" data-ms="1300" data-underline="red">handwriting</span></span> in Samsung Notes</h1>
+          <div class="hero-say">
+            <p class="lead">Samsung Notes can turn your handwriting into typed text. It has no tool for the other direction. TypeToInk fills that gap: type or paste your text and download a note in which every letter is a pen stroke.</p>
+            <p class="cta"><a class="btn" href="./#app">Open the app</a> <a class="link" href="#steps">See the three steps</a></p>
+            <p class="fine">Free to try, no account. Your text is never uploaded.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="why" class="sec">
+    <div class="wrap spread">
+      <div class="margin"><p class="margin-note hand" data-hand="script" data-seed="3" aria-hidden="true">the gap</p></div>
+      <div class="body split">
+        <h2>Pasted text stays a text box</h2>
+        <div class="prose">
+          <p>Type or paste into Samsung Notes and you get typed text. It behaves like text: you can edit the words and change the font, but it is not ink.</p>
+          <p>That matters when the rest of the page is handwritten. You cannot rub out half a letter with the eraser, pick out a single stroke with the lasso, or treat the text with the pen tools you use for everything else. A handwriting-style font does not change this. It is still text in a box.</p>
+          <p>TypeToInk writes the note file itself. Each letter is stored as pen strokes, the same kind of object the S Pen makes, so Samsung Notes treats your text as handwriting.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="steps" class="sec">
+    <div class="wrap spread">
+      <div class="margin"><p class="margin-note hand" data-hand="script" data-seed="5" aria-hidden="true">three steps</p></div>
+      <div class="body">
+        <h2>Three steps</h2>
+        <ol class="ledger">
+          <li>
+            <span class="num hand" data-hand="script" data-seed="2" aria-hidden="true">1</span>
+            <h3>Type or paste</h3>
+            <p>Open the app and write or paste your text. A line that starts with "# " becomes a larger heading.</p>
+          </li>
+          <li>
+            <span class="num hand" data-hand="script" data-seed="4" aria-hidden="true">2</span>
+            <h3>Choose and download</h3>
+            <p>Pick one of four built-in single-line fonts or your own handwriting, then the size, ink colour and paper. Download the Samsung Notes file (<span class="file">.sdocx</span>).</p>
+          </li>
+          <li>
+            <span class="num hand" data-hand="script" data-seed="6" aria-hidden="true">3</span>
+            <h3>Open in Samsung Notes</h3>
+            <p>On your Galaxy tablet or phone, tap the file in <strong>My Files</strong> and choose Samsung Notes. Your text is on the page as pen strokes.</p>
+          </li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <section id="try" class="sec">
+    <div class="wrap spread">
+      <div class="margin"><p class="margin-note hand" data-hand="script" data-seed="9" aria-hidden="true">try it</p></div>
+      <div class="body">
+        <h2>Try it here</h2>
+        <p class="sec-intro">Change the text and watch it being written. This is the same layout and stroke code as the app, with the script font on ruled paper.</p>
+        <div class="demo demo--try">
+          <div class="typed">
+            <label class="label" for="demo-input">You type</label>
+            <textarea class="demo-input" id="demo-input" rows="5" maxlength="160" spellcheck="false"># Trip to Lisbon
+Flight at 7:40 from gate 12.
+Tram 28 up to the castle.
+Bring the film camera.</textarea>
+            <span class="hint">Up to 160 characters here. The app writes whole pages.</span>
+            <span class="arrow arrow--across" data-arrow="4,30 55,95 96,42" data-seed="9" data-delay="500" aria-hidden="true"></span>
+            <span class="arrow arrow--down" data-arrow="30,6 10,60 46,94" data-seed="9" data-delay="500" aria-hidden="true"></span>
+          </div>
+          <div class="sheet" id="hero-demo" role="img" aria-label="Your text written out in handwriting on ruled paper, stroke by stroke" data-delay="600" data-ms="4200" data-rows="5">
+            <p class="demo-fallback">Trip to Lisbon. Flight at 7:40 from gate 12. Tram 28 up to the castle. Bring the film camera.</p>
+          </div>
+          <p class="demo-caption"><span class="js-only"><span id="demo-count"></span>In the downloaded note you can move, recolour or erase each one.</span><noscript>With scripts on, you can type here and watch the note being written stroke by stroke.</noscript> <button type="button" class="link" id="demo-again" hidden>Write it again</button></p>
+        </div>
+        <div class="after-demo">
+          <a class="btn" href="./#app">Open the app</a>
+          <p>The app adds the other fonts, paper styles, ink colour, slant and natural variation, and gives you the file.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="result" class="sec">
+    <div class="wrap spread">
+      <div class="margin"><p class="margin-note hand" data-hand="script" data-seed="14" aria-hidden="true">what you get</p></div>
+      <div class="body split">
+        <div class="split-head">
+          <h2>What you can do with the note</h2>
+          <p class="lead">It opens like a note you wrote yourself, because to Samsung Notes that is what it is.</p>
+        </div>
+        <ul class="ticks">
+          <li>Lasso a word, a line or a single letter, then move or resize it.</li>
+          <li>Recolour any selection, or erase single letters with the eraser.</li>
+          <li>Keep writing next to it with your S Pen. It is all ink on the same page.</li>
+          <li>Letters are not stamped: size, spacing and baseline vary a little each time, and a seed number reshuffles the variation until you like the page.</li>
+          <li>Need the page outside Samsung Notes? The app also saves it as PDF or SVG.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section id="faq" class="sec">
+    <div class="wrap spread">
+      <div class="margin"><p class="margin-note hand" data-hand="script" data-seed="23" aria-hidden="true">good to know</p></div>
+      <div class="body split split--faq">
+        <h2>Questions</h2>
+        <div class="faq">
+          <details>
+            <summary>Does Samsung Notes have a text to handwriting feature?</summary>
+            <p>Not at the time of writing (December 2026). Samsung Notes converts handwriting to text, but it has no built-in feature that turns typed text into pen strokes. That is the gap TypeToInk fills.</p>
+          </details>
+          <details>
+            <summary>Will it look like my own handwriting?</summary>
+            <p>With the built-in fonts, no. They are tidy single-line fonts (sans, script, cursive and roman) with natural variation. To write in your own hand, make a font from a sample sheet first: see <a href="handwriting-font-samsung-notes.html">your handwriting as a font</a>.</p>
+          </details>
+          <details>
+            <summary>Can I really edit the letters?</summary>
+            <p>Yes. Every letter is made of ordinary pen strokes, the same kind of object Samsung Notes creates when you write with the S Pen. You can lasso, move, resize, recolour and erase them.</p>
+          </details>
+          <details>
+            <summary>Do I need a Galaxy device to make the file?</summary>
+            <p>No. Any modern browser can create the file, on a computer, a tablet or a phone. You need Samsung Notes to open and edit it.</p>
+          </details>
+          <details>
+            <summary>Which characters work?</summary>
+            <p>The built-in fonts cover the printable ASCII characters, and accented letters such as é, č, ü and å are composed from a base letter and an accent. Characters a font cannot draw are listed above the preview in the app.</p>
+          </details>
+          <details>
+            <summary>Is it free?</summary>
+            <p>The free version includes all four built-in fonts for notes of up to one page, with 3 downloads a day. Pro is a one-time payment that removes the limits. See <a href="./#pricing">pricing</a>.</p>
+          </details>
+          <details>
+            <summary>Is my text uploaded anywhere?</summary>
+            <p>No. The site is a set of static files and the note is built in your browser. Details are in the <a href="privacy.html">privacy notice</a>.</p>
+          </details>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="more" class="sec">
+    <div class="wrap spread">
+      <div class="margin"><p class="margin-note hand" data-hand="script" data-seed="27" aria-hidden="true">keep going</p></div>
+      <div class="body">
+        <h2>Where next</h2>
+        <ul class="guides">
+          <li>
+            <a href="./#app">Open the app</a>
+            <p>It runs in this browser. No account, and nothing is uploaded.</p>
+          </li>
+          <li>
+            <a href="handwriting-font-samsung-notes.html">Your handwriting as a font</a>
+            <p>Fill in a sample sheet with your S Pen. No printer, no scanner.</p>
+          </li>
+          <li>
+            <a href="svg-to-samsung-notes.html">SVG and PDF line art to strokes</a>
+            <p>Plotter drawings and line art as ink you can erase and recolour.</p>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="foot-links">
+      <nav aria-label="Guides">
+        <span class="label">Guides</span>
+        <a href="samsung-notes-text-to-handwriting.html" aria-current="page">Typed text to handwriting</a>
+        <a href="handwriting-font-samsung-notes.html">Your handwriting as a font</a>
+        <a href="svg-to-samsung-notes.html">SVG and PDF to strokes</a>
+      </nav>
+      <nav aria-label="Footer">
+        <span class="label">TypeToInk</span>
+        <a href="./">Home</a>
+        <a href="privacy.html">Privacy</a>
+        <a href="terms.html">Terms</a>
+        <a href="https://github.com/typetoink/typetoink" rel="noopener">GitHub</a>
+        <a href="./#credits">Credits</a>
+      </nav>
+    </div>
+    <p>TypeToInk is not affiliated with, endorsed by or sponsored by Samsung. Samsung Notes is a trademark of Samsung Electronics Co., Ltd.</p>
+  </div>
+</footer>
+</body>
+</html>

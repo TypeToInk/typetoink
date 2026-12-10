@@ -1,7 +1,12 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="TypeToInk">
-  <rect width="64" height="64" rx="16" fill="#f6f1e6"/>
-  <path d="M10 44c6-2 9-14 14-14s3 12 8 12 7-20 13-20c4 0 3 9 0 13" fill="none" stroke="#22324d" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M41 39l9-9 5 5-9 9-7 2z" fill="#2f5d9e"/>
-  <path d="M41 39l-2 7 7-2" fill="#22324d"/>
-  <circle cx="51.5" cy="33.5" r="1.4" fill="#f6f1e6"/>
+  <style>
+    .nib { fill: #1c2740; }
+    .line { stroke: #b2362c; }
+    @media (prefers-color-scheme: dark) {
+      .nib { fill: #e9e3d3; }
+      .line { stroke: #e6887a; }
+    }
+  </style>
+  <path class="line" d="M11 54.500c5 5 12 4.500 19 2.800s15-2.300 23 .700" fill="none" stroke-width="3.200" stroke-linecap="round" stroke-linejoin="round"/>
+  <path class="nib" fill-rule="evenodd" transform="rotate(45 32 32)" d="M26 3h12l1.500 10c7 6 9 13 8.500 19-3 9-10 17-16 28-6-11-13-19-16-28-.500-6 1.500-13 8.500-19zM32 26.500a3.500 3.500 0 1 0 .010 0zM31.100 34h1.800l-.500 24h-.800z"/>
 </svg>

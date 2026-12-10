@@ -1,0 +1,10 @@
+/* Loaded only when scripts are off: hide what cannot work, keep everything else readable. */
+.tabs, .tool, .license-box, .js-only, .arrow, #demo-again { display: none !important; }
+.sheet:not(.is-inked) { min-height: 0; }
+.demo--try { grid-template-columns: minmax(0, 1fr); }
+.demo--try .typed { display: none; }
+.demo--try .sheet, .demo--try .demo-caption { grid-column: 1; grid-row: auto; max-width: 720px; }
+.demo-caption { margin-top: 18px; }
+.sheet-pages { grid-template-columns: minmax(0, 340px); }
+.sheet-page:not(:first-child) { display: none; }
+.sheet-page:first-child { grid-column: auto; }

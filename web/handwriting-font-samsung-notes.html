@@ -1,0 +1,275 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>Make a handwriting font in Samsung Notes, no scanner - TypeToInk</title>
+<meta name="description" content="Fill in a three-page sample sheet with your S Pen in Samsung Notes, export it and upload it. TypeToInk builds a stroke font from your own handwriting. No printer, no scanner.">
+<link rel="canonical" href="https://typetoink.github.io/typetoink/handwriting-font-samsung-notes.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="TypeToInk">
+<meta property="og:locale" content="en_GB">
+<meta property="og:title" content="Make a handwriting font in Samsung Notes, no scanner">
+<meta property="og:description" content="Fill in a three-page sample sheet with your S Pen in Samsung Notes, export it and upload it. TypeToInk builds a stroke font from your own handwriting. No printer, no scanner.">
+<meta property="og:url" content="https://typetoink.github.io/typetoink/handwriting-font-samsung-notes.html">
+<meta property="og:image" content="https://typetoink.github.io/typetoink/assets/og.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Typed text, real ink: handwriting drawn in pen strokes on ruled paper">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Make a handwriting font in Samsung Notes, no scanner">
+<meta name="twitter:description" content="Fill in a three-page sample sheet with your S Pen in Samsung Notes, export it and upload it. TypeToInk builds a stroke font from your own handwriting. No printer, no scanner.">
+<meta name="twitter:image" content="https://typetoink.github.io/typetoink/assets/og.png">
+<meta name="twitter:image:alt" content="Typed text, real ink: handwriting drawn in pen strokes on ruled paper">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#f5f1e8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#201e1a" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT,WONK@0,9..144,300..700,0..100,0..1;1,9..144,300..700,0..100,0..1&amp;family=IBM+Plex+Mono:wght@400;500&amp;family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&amp;display=swap">
+<link rel="stylesheet" href="css/style.css">
+<noscript><link rel="stylesheet" href="css/noscript.css"></noscript>
+<script type="module" src="js/ink.js"></script>
+</head>
+<body>
+<a class="skip" href="#content">Skip to the content</a>
+
+<header class="site-header">
+  <div class="wrap bar">
+    <a class="brand" href="./" aria-label="TypeToInk home"><svg class="brand-mark" viewBox="0 0 64 64" width="30" height="30" aria-hidden="true" focusable="false"><path class="brand-line" d="M11 54.5c5 5 12 4.5 19 2.8s15-2.3 23 .7"/><path class="brand-nib" fill-rule="evenodd" transform="rotate(45 32 32)" d="M26 3h12l1.5 10c7 6 9 13 8.5 19-3 9-10 17-16 28-6-11-13-19-16-28-.5-6 1.5-13 8.5-19zM32 26.5a3.5 3.5 0 1 0 .01 0zM31.1 34h1.8l-.5 24h-.8z"/></svg><span>TypeToInk</span></a>
+    <nav aria-label="Main">
+      <a href="./#how">How it works</a>
+      <a href="./#pricing">Pricing</a>
+      <a href="./#faq">Questions</a>
+      <a class="btn small" href="./#app">Open the app</a>
+    </nav>
+  </div>
+</header>
+
+<main id="content">
+  <section class="hero hero--guide" aria-labelledby="page-title">
+    <div class="wrap spread">
+      <div class="margin"></div>
+      <div class="body">
+        <p class="label kicker"><a href="./">TypeToInk</a> / Guide</p>
+        <div class="hero-head">
+          <h1 id="page-title">Make a font from <span class="hand-row"><span class="hand" data-hand="script" data-size="0.7" data-seed="8" data-delay="250" data-ms="1300" data-underline="red">your handwriting</span></span> in Samsung Notes</h1>
+          <div class="hero-say">
+            <p class="lead">Most font makers ask you to print a template, fill it in on paper and scan it. This sample sheet is a Samsung Notes note. You write in it with your S Pen, export it, and TypeToInk reads your pen strokes directly.</p>
+            <p class="cta"><a class="btn" href="assets/typetoink-sheet-v1.sdocx" download="typetoink-sheet-v1.sdocx">Download the sheet (.sdocx)</a> <a class="link" href="./#app">Open the app</a></p>
+            <p class="fine">No printer, no scanner. Your handwriting is never uploaded.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="sheet" class="sec">
+    <div class="wrap spread">
+      <div class="margin"><p class="margin-note hand" data-hand="script" data-seed="3" aria-hidden="true">the sheet</p></div>
+      <div class="body">
+        <h2>What the sheet looks like</h2>
+        <p class="sec-intro">Every character has a small printed label and two boxes with a blue line to write on. You write it once in each box, so the font has two versions of every letter.</p>
+        <div class="sheet-pages">
+          <figure class="sheet-page">
+            <div class="paper" data-specimen="sheet-page" data-page="0" data-fill="40" data-seed="7" role="img" aria-label="Page 1 of the sample sheet: rows of labelled box pairs, the first twenty characters written in by hand"><noscript><img src="assets/sheet-page.svg" alt="" width="210" height="297"></noscript></div>
+            <figcaption>Page 1: a to z, A to N</figcaption>
+          </figure>
+          <figure class="sheet-page">
+            <div class="paper" data-specimen="sheet-page" data-page="1" data-fill="0" data-seed="8" role="img" aria-label="Page 2 of the sample sheet, still empty"></div>
+            <figcaption>Page 2: O to Z, digits, punctuation</figcaption>
+          </figure>
+          <figure class="sheet-page">
+            <div class="paper" data-specimen="sheet-page" data-page="2" data-fill="0" data-seed="9" role="img" aria-label="Page 3 of the sample sheet: two short rows of boxes, the rest of the page empty"></div>
+            <figcaption>Page 3: two more marks, six accents</figcaption>
+          </figure>
+        </div>
+        <ul class="facts">
+          <li><b>3</b> pages</li>
+          <li><b>88</b> characters</li>
+          <li><b>176</b> boxes</li>
+          <li><b>2</b> samples of each</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section id="steps" class="sec">
+    <div class="wrap spread">
+      <div class="margin"><p class="margin-note hand" data-hand="script" data-seed="5" aria-hidden="true">four steps</p></div>
+      <div class="body">
+        <h2>From empty sheet to font</h2>
+        <ol class="ledger">
+          <li>
+            <span class="num hand" data-hand="script" data-seed="2" aria-hidden="true">1</span>
+            <h3>Download the sheet</h3>
+            <p>Get the <a href="assets/typetoink-sheet-v1.sdocx" download="typetoink-sheet-v1.sdocx">sample sheet</a> and open it with Samsung Notes. It is an ordinary three-page note.</p>
+          </li>
+          <li>
+            <span class="num hand" data-hand="script" data-seed="4" aria-hidden="true">2</span>
+            <h3>Fill it in</h3>
+            <p>Write each character twice, once in each box, sitting on the blue line. Use the pen and the size you normally write with.</p>
+          </li>
+          <li>
+            <span class="num hand" data-hand="script" data-seed="6" aria-hidden="true">3</span>
+            <h3>Export the note</h3>
+            <p>Share or save it as a <strong>Samsung Notes file (.sdocx)</strong>. A PDF or an image will not do: the app needs the note itself.</p>
+          </li>
+          <li>
+            <span class="num hand" data-hand="script" data-seed="8" aria-hidden="true">4</span>
+            <h3>Upload it</h3>
+            <p>In the app, open the <strong>My handwriting</strong> tab and choose the exported file. You get a report and a preview of every character. Save the font and pick it in the Write tab.</p>
+          </li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <section id="tips" class="sec">
+    <div class="wrap spread">
+      <div class="margin"><p class="margin-note hand" data-hand="script" data-seed="11" aria-hidden="true">worth knowing</p></div>
+      <div class="body">
+        <h2>Tips for a font that looks like you</h2>
+        <ul class="tips">
+          <li>
+            <h3>Sit on the blue line</h3>
+            <p>The line is the baseline. Letters such as g, p and y should hang below it, the way they do in your normal writing.</p>
+          </li>
+          <li>
+            <h3>Write at your usual size</h3>
+            <p>TypeToInk measures the height of your capitals and scales the whole font from that. Do not shrink your writing to fit the box or stretch it to fill it.</p>
+          </li>
+          <li>
+            <h3>Stay inside the box</h3>
+            <p>A stroke belongs to the box its middle falls in. Strokes that land outside every box are left out, and the report tells you how many.</p>
+          </li>
+          <li>
+            <h3>Any ink except grey or light blue</h3>
+            <p>The sheet's own boxes, lines and labels use reserved grey and light blue shades, and strokes in those shades are skipped. Black, dark blue or any strong colour is safe.</p>
+          </li>
+          <li>
+            <h3>Let the two samples differ</h3>
+            <p>Do not copy the first box. Write both naturally: TypeToInk alternates between them, so a repeated letter does not look stamped.</p>
+          </li>
+          <li>
+            <h3>Accents go in on their own</h3>
+            <p>The last six pairs of boxes are for accent marks. Write only the mark. Letters such as é, č and ü are put together from the letter and the mark.</p>
+          </li>
+          <li>
+            <h3>Leave the printed boxes alone</h3>
+            <p>The boxes are how the sheet is recognised, so do not erase or move them. If you slip, undo, or erase only your own stroke.</p>
+          </li>
+          <li>
+            <h3>Joined-up writing</h3>
+            <p>Every character is stored on its own, so letters do not connect across boxes. Print-style or lightly joined writing comes out closest to the real thing.</p>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section id="result" class="sec">
+    <div class="wrap spread">
+      <div class="margin"><p class="margin-note hand" data-hand="script" data-seed="14" aria-hidden="true">what you get</p></div>
+      <div class="body split">
+        <h2>What you get</h2>
+        <div class="prose">
+          <p>A stroke font: for every character, the pen strokes you wrote, in two versions. TypeToInk uses it to write typed text in your hand, with the same size, slant, spacing and variation controls as the built-in fonts.</p>
+          <p>The font is saved in your browser, on your device. Download it as a <span class="file">.json</span> file to keep a copy or to use it on another device. The free version keeps one saved font.</p>
+          <p>It is not a TTF or OTF font, so it will not show up in the font list of other apps. It works in TypeToInk and in the open-source <a href="https://github.com/typetoink/typetoink" rel="noopener">Python library</a>.</p>
+          <p>Make fonts from your own handwriting only. See the <a href="terms.html">terms</a>.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="faq" class="sec">
+    <div class="wrap spread">
+      <div class="margin"><p class="margin-note hand" data-hand="script" data-seed="23" aria-hidden="true">good to know</p></div>
+      <div class="body split split--faq">
+        <h2>Questions</h2>
+        <div class="faq">
+          <details>
+            <summary>Do I need a printer or a scanner?</summary>
+            <p>No. The sheet is a Samsung Notes note. You fill it in on the screen and export it as a file, so nothing is printed, photographed or scanned.</p>
+          </details>
+          <details>
+            <summary>Can I fill it in on a phone, or with a finger?</summary>
+            <p>Yes, anything Samsung Notes accepts as pen input works. A tablet with an S Pen is the most comfortable and gives the most natural strokes.</p>
+          </details>
+          <details>
+            <summary>How long does it take?</summary>
+            <p>There are 176 boxes to fill. At a relaxed pace that is roughly ten minutes of writing; building the font takes a moment.</p>
+          </details>
+          <details>
+            <summary>What if I skip a character or get one wrong?</summary>
+            <p>Empty boxes are left out of the font and listed in the report. Fix or fill them in Samsung Notes, export again and upload the new file.</p>
+          </details>
+          <details>
+            <summary>Can I use the font in other apps?</summary>
+            <p>Not as a system font. It is a stroke font for TypeToInk, which writes your typed text as pen strokes. You can download the font as a .json file and use it with the open-source Python library.</p>
+          </details>
+          <details>
+            <summary>Is my handwriting uploaded?</summary>
+            <p>No. The sheet is read in your browser and the font is stored in your browser. You can download or delete it at any time. Details are in the <a href="privacy.html">privacy notice</a>.</p>
+          </details>
+          <details>
+            <summary>Can I make a font from someone else's handwriting?</summary>
+            <p>No. Use your own handwriting, and never imitate another person's writing or signature. See the <a href="terms.html">terms</a>.</p>
+          </details>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="more" class="sec">
+    <div class="wrap spread">
+      <div class="margin"><p class="margin-note hand" data-hand="script" data-seed="27" aria-hidden="true">keep going</p></div>
+      <div class="body">
+        <h2>Where next</h2>
+        <ul class="guides">
+          <li>
+            <a href="./#app">Open the app</a>
+            <p>It runs in this browser. No account, and nothing is uploaded.</p>
+          </li>
+          <li>
+            <a href="samsung-notes-text-to-handwriting.html">Typed text to handwriting</a>
+            <p>Type or paste, pick a font and paper, and get a note written in pen strokes.</p>
+          </li>
+          <li>
+            <a href="svg-to-samsung-notes.html">SVG and PDF line art to strokes</a>
+            <p>Plotter drawings and line art as ink you can erase and recolour.</p>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="foot-links">
+      <nav aria-label="Guides">
+        <span class="label">Guides</span>
+        <a href="samsung-notes-text-to-handwriting.html">Typed text to handwriting</a>
+        <a href="handwriting-font-samsung-notes.html" aria-current="page">Your handwriting as a font</a>
+        <a href="svg-to-samsung-notes.html">SVG and PDF to strokes</a>
+      </nav>
+      <nav aria-label="Footer">
+        <span class="label">TypeToInk</span>
+        <a href="./">Home</a>
+        <a href="privacy.html">Privacy</a>
+        <a href="terms.html">Terms</a>
+        <a href="https://github.com/typetoink/typetoink" rel="noopener">GitHub</a>
+        <a href="./#credits">Credits</a>
+      </nav>
+    </div>
+    <p>TypeToInk is not affiliated with, endorsed by or sponsored by Samsung. Samsung Notes is a trademark of Samsung Electronics Co., Ltd.</p>
+  </div>
+</footer>
+</body>
+</html>

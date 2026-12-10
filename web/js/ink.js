@@ -6,6 +6,7 @@
 import { Font, BUILTIN } from "./fonts.js";
 import { layoutText } from "./layout.js";
 import { Random } from "./random.js";
+import { svgStrokes } from "./vector.js";
 
 const NS = "http://www.w3.org/2000/svg";
 const stillMotion = matchMedia("(prefers-reduced-motion: reduce)");
@@ -280,8 +281,85 @@ function drawPlotterSpecimen(el) {
   return { svg, items };
 }
 
+/** one page of the handwriting sample sheet, drawn from its layout file; the first cells are written in */
+function drawSheetPage(el, layout, sans, hand) {
+  const W = el.clientWidth;
+  if (!W) return null;
+  const pi = num(el.dataset.page, 0), filled = num(el.dataset.fill, 0);
+  const pw = layout.page_w, ph = layout.page_h;
+  const svg = newSvg(W, W * ph / pw, [0, 0, pw, ph]);
+  const frame = make("g", { class: "spec-frame" });
+  const guide = make("g", { class: "spec-guide" });
+  const inkG = make("g");
+  const rng = new Random(num(el.dataset.seed, 7));
+  const label = [], strokes = [];
+  const head = `TypeToInk handwriting sheet ${pi + 1}/${layout.pages} (v${layout.version})\n` +
+    "Write each character twice, once in each box, sitting on the blue line.\n" +
+    "Use your normal pen and size. Then export this note as a Samsung Notes file (.sdocx).";
+  for (const s of layoutText(head, sans, { size: 2.6, margin: 15, jitter: 0, pen: 0.3, lineHeight: 1.9 }, 1).pages[0]) label.push(s.points);
+  const seen = new Set();
+  layout.cells.filter((c) => c.page === pi).forEach((c, i) => {
+    frame.append(make("rect", { x: c.x, y: c.y, width: c.w, height: c.h }));
+    guide.append(make("line", { x1: c.x + 1, y1: c.baseline, x2: c.x + c.w - 1, y2: c.baseline }));
+    if (!seen.has(c.char)) {
+      seen.add(c.char);
+      const g = sans.glyph(c.char, rng);
+      if (g) {
+        const k = 4 / sans.cap, ox = c.label_x + (7 - g[0] * k) / 2;
+        for (const s of g[1]) label.push(s.map(([x, y]) => [ox + x * k, c.baseline + y * k]));
+      }
+    }
+    if (i >= filled) return;
+    const g = hand.glyph(c.char, rng);
+    if (!g) return;
+    const k = 7.2 / hand.cap * (1 + rng.gauss(0, 0.06));
+    const ox = c.x + (c.w - g[0] * k) / 2 + rng.gauss(0, 0.5), oy = c.baseline + rng.gauss(0, 0.3);
+    const lean = rng.gauss(0.06, 0.06);
+    for (const s of g[1]) strokes.push({ points: s.map(([x, y]) => [ox + x * k - y * k * lean, oy + y * k]), width: 0.62 });
+  });
+  const d = label.filter((ln) => ln.length > 1).map((ln) => "M" + ln.map(([x, y]) => `${x.toFixed(2)},${y.toFixed(2)}`).join("L")).join("");
+  svg.append(frame, guide, make("path", { class: "spec-label", d }), inkG);
+  const items = addStrokes(inkG, strokes);
+  el.textContent = "";
+  el.append(svg);
+  return { svg, items };
+}
+
+/** an SVG file run through the app's own converter and drawn stroke by stroke, the way a plotter would */
+function drawSvgSpecimen(el, lines) {
+  const W = el.clientWidth;
+  if (!W || !lines.length) return null;
+  const strokes = lines.map((points) => ({ points, width: 1 }));
+  const b = bounds(strokes);
+  const bw = Math.max(b.x1 - b.x0, 1e-6), bh = Math.max(b.y1 - b.y0, 1e-6);
+  const pad = bw * 0.008;
+  const k = W / (bw + 2 * pad);
+  const pen = Math.max(0.8, num(el.dataset.pen, 0.45) * k) / k;
+  for (const s of strokes) s.width = pen;
+  const svg = newSvg(W, (bh + 2 * pad) * k, [b.x0 - pad, b.y0 - pad, bw + 2 * pad, bh + 2 * pad]);
+  const items = addStrokes(svg, strokes);
+  el.textContent = "";
+  el.append(svg);
+  const out = el.dataset.count && document.getElementById(el.dataset.count);
+  if (out) out.textContent = `${lines.length} pen strokes, ${lines.reduce((n, ln) => n + ln.length, 0).toLocaleString("en")} points.`;
+  return { svg, items };
+}
+
 // ------------------------------------------------------------------ the note in the hero
-const demo = { seed: 4, lines: null, typed: null, raf: 0 };
+const demo = { seed: 4, lines: null, typed: null, raf: 0, quick: false };
+
+/** the note's text: what the visitor typed into #demo-input, or else the fixed text of #demo-typed */
+function demoSource() {
+  const input = document.getElementById("demo-input");
+  if (input) {
+    demo.lines = input.value.replace(/\r\n/g, "\n").split("\n").slice(0, 8);
+    return true;
+  }
+  const pre = document.getElementById("demo-typed");
+  if (!pre) return false;
+  prepareTyped(pre);
+  return true;
+}
 
 function prepareTyped(pre) {
   if (demo.lines) return;
@@ -310,9 +388,7 @@ function showTyped(i, count) {
 
 function drawDemo(el, font) {
   const W = el.clientWidth;
-  const pre = document.getElementById("demo-typed");
-  if (!W || !pre) return null;
-  prepareTyped(pre);
+  if (!W || !demoSource()) return null;
   const unit = Math.min(Math.max(W / 150, 3.1), 4.5);   // screen pixels per millimetre of paper
   const pw = W / unit;
   const left = pw < 125 ? 15 : 25, right = 7;
@@ -335,6 +411,7 @@ function drawDemo(el, font) {
     }
     row += used;
   });
+  row = Math.max(row, num(el.dataset.rows, 0) + 1);
   // a postscript in correction ink, slightly off the line like a note added later
   const ps = el.dataset.postscript;
   if (ps) {
@@ -371,10 +448,10 @@ function drawDemo(el, font) {
 function playDemo(u, delay) {
   cancelAnimationFrame(demo.raf);
   const body = u.items.filter((it) => it.tag !== "ps"), ps = u.items.filter((it) => it.tag === "ps");
-  const a = write(body, 6200, delay);
-  const b = write(ps, 1300, a.end + 450);
+  const a = write(body, demo.quick ? Math.min(1500, 300 + inkLength(body) * 0.9) : num(u.el.dataset.ms, 6200), delay);
+  const b = write(ps, demo.quick ? 700 : 1300, a.end + (demo.quick ? 150 : 450));
   u.anims = [...a.anims, ...b.anims];
-  if (!a.anims.length) return;
+  if (!a.anims.length || !demo.typed) return;
   // type each line a little ahead of the pen
   const spans = demo.lines.map((line, i) => {
     const mine = body.filter((it) => it.tag === i);
@@ -449,21 +526,42 @@ async function start() {
     jobs.push(loadFont(el.dataset.font || "cursive").then((font) => add(el, () => drawSheetSpecimen(el, font), () => 2600)).catch(() => {}));
   }
   for (const el of document.querySelectorAll('[data-specimen="plotter"]')) add(el, () => drawPlotterSpecimen(el), () => 5200);
+  const pages = [...document.querySelectorAll('[data-specimen="sheet-page"]')];
+  if (pages.length) {
+    const layout = fetch(new URL("../assets/sheet-v1.json", import.meta.url)).then((r) => { if (!r.ok) throw new Error("sheet layout not available"); return r.json(); });
+    jobs.push(Promise.all([layout, loadFont("sans"), loadFont("script")]).then(([lay, sans, hand]) => {
+      for (const el of pages) add(el, () => drawSheetPage(el, lay, sans, hand), () => 4200);
+    }).catch(() => {}));
+  }
+  for (const el of document.querySelectorAll('[data-specimen="svg"]')) {
+    jobs.push(fetch(new URL(el.dataset.src, document.baseURI)).then((r) => { if (!r.ok) throw new Error("drawing not available"); return r.text(); })
+      .then((text) => { const lines = svgStrokes(text); add(el, () => drawSvgSpecimen(el, lines), () => 7000); }).catch(() => {}));
+  }
   const sheet = document.getElementById("hero-demo");
   if (sheet) {
     jobs.push(loadFont("script").then((font) => {
       add(sheet, () => drawDemo(sheet, font), () => 6200, playDemo);
+      // write the note again: with a new seed (the button), or with new text (the try-it field)
+      const rewrite = (delay) => {
+        const u = units.find((x) => x.el === sheet);
+        if (!u) return;
+        u.played = false;
+        build(u);
+        u.played = true;
+        u.svg?.classList.remove("ink-wait");
+        playDemo(u, delay);
+      };
       const again = document.getElementById("demo-again");
       if (again && canAnimate()) {
         again.hidden = false;
-        again.addEventListener("click", () => {
-          const u = units.find((x) => x.el === sheet);
-          demo.seed += 1;
-          u.played = false;
-          build(u);
-          u.played = true;
-          u.svg?.classList.remove("ink-wait");
-          playDemo(u, 150);
+        again.addEventListener("click", () => { demo.seed += 1; demo.quick = false; rewrite(150); });
+      }
+      const input = document.getElementById("demo-input");
+      let typing = 0;
+      if (input) {
+        input.addEventListener("input", () => {
+          clearTimeout(typing);
+          typing = setTimeout(() => { demo.quick = true; rewrite(0); }, 320);
         });
       }
     }).catch(() => {}));
@@ -491,7 +589,7 @@ async function start() {
     clearTimeout(timer);
     timer = setTimeout(() => {
       cancelAnimationFrame(demo.raf);
-      if (demo.lines) demo.lines.forEach((line, i) => showTyped(i, line.length));
+      if (demo.typed) demo.lines.forEach((line, i) => showTyped(i, line.length));
       for (const u of units) build(u);
     }, 180);
   });
