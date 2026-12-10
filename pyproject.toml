@@ -8,7 +8,7 @@ version = "0.1.0"
 description = "Write editable Samsung Notes (.sdocx) files with real pen strokes: text in stroke fonts or your own handwriting, images, vector drawings."
 readme = "README.md"
 license = {text = "MIT"}
-requires-python = ">=3.9"
+requires-python = ">=3.10"
 keywords = ["samsung notes", "sdocx", "handwriting", "stroke font", "hershey", "pen plotter", "s pen"]
 classifiers = [
     "Development Status :: 4 - Beta",

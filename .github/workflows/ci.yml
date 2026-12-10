@@ -13,10 +13,10 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        python: ["3.9", "3.11", "3.13"]
+        python: ["3.10", "3.12", "3.14"]
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: ${{ matrix.python }}
       - run: pip install -e .
@@ -25,24 +25,24 @@ jobs:
   web:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
-          node-version: "22"
-      - uses: actions/setup-python@v5
+          node-version: "24"
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
-      - run: node --test tests-web/
+      - run: node --test "tests-web/*.test.mjs"
 
   independent-checker:
     # every generated file must also pass twangodev/sdocx's integrity checker
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
-      - uses: actions/cache@v4
+      - uses: actions/cache@v6
         with:
           path: ~/sdocx-cli
           key: sdocx-cli-fc4464ed0dd03cf53a02d4ffddd9f8b18547cca7
@@ -56,9 +56,9 @@ jobs:
           fi
       - run: pip install -e .
       - run: SDOCX_CLI=~/sdocx-cli/sdocx-cli python -m unittest tests.test_typetoink.IndependentChecker -v
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
-          node-version: "22"
+          node-version: "24"
       - run: SDOCX_CLI=~/sdocx-cli/sdocx-cli node --test tests-web/crosscheck.test.mjs
       - name: Check example outputs
         run: |

@@ -16,7 +16,7 @@ without installing anything, and your files never leave your device.
 pip install typetoink
 ```
 
-Python 3.9 or newer, no other dependencies.
+Python 3.10 or newer, no other dependencies.
 
 ## Command line
 
