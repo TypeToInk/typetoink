@@ -385,7 +385,7 @@ describe("handwriting sheet", () => {
 
 describe("licence", () => {
   const cfg = (over = {}) => ({
-    paywallEnabled: true, polarOrganizationId: "org-test", checkoutUrl: "", recheckDays: 7,
+    paywallEnabled: true, polarOrganizationId: "org-test", checkoutUrlYearly: "", checkoutUrlLifetime: "", recheckDays: 7,
     polarValidateUrl: "https://api.polar.sh/v1/customer-portal/license-keys/validate",
     free: { pagesPerNote: 1, handwritingFonts: 1, pdfImportPages: 1 }, ...over,
   });

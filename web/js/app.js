@@ -495,22 +495,30 @@ function renderLicense() {
   const s = license.state();
   $("beta-note").hidden = s.paywall;
   $("license-box").hidden = !s.paywall;
-  $("price-launch").textContent = CONFIG.launchPrice;
-  $("price-regular").textContent = CONFIG.regularPrice;
-  const buy = $("buy");
-  if (s.paywall && CONFIG.checkoutUrl) {
-    buy.href = CONFIG.checkoutUrl;
-    buy.textContent = `Buy Pro for ${CONFIG.launchPrice}`;
-    buy.removeAttribute("aria-disabled");
-    buy.rel = "noopener";
-    $("buy-note").textContent = "Payment is handled by Polar. You receive a licence key by email.";
-  } else {
-    buy.removeAttribute("href");
-    buy.setAttribute("aria-disabled", "true");
-    buy.setAttribute("role", "link");
-    buy.textContent = "Coming soon";
-    $("buy-note").textContent = s.paywall ? "Pro will be available soon." : "During the beta every feature is free.";
+  $("price-yearly").textContent = CONFIG.yearlyPrice;
+  $("price-lifetime").textContent = CONFIG.lifetimePrice;
+  $("price-lifetime-regular").textContent = CONFIG.lifetimeRegular;
+  const plans = [["buy", CONFIG.checkoutUrlYearly, `Buy yearly, ${CONFIG.yearlyPrice}`],
+    ["buy-lifetime", CONFIG.checkoutUrlLifetime, `Buy lifetime, ${CONFIG.lifetimePrice}`]];
+  let live = false;
+  for (const [id, url, label] of plans) {
+    const btn = $(id);
+    if (s.paywall && url) {
+      live = true;
+      btn.href = url;
+      btn.textContent = label;
+      btn.removeAttribute("aria-disabled");
+      btn.rel = "noopener";
+    } else {
+      btn.removeAttribute("href");
+      btn.setAttribute("aria-disabled", "true");
+      btn.setAttribute("role", "link");
+      btn.textContent = "Coming soon";
+    }
   }
+  $("buy-note").textContent = live
+    ? "Payment is handled by Polar. You receive a licence key by email."
+    : (s.paywall ? "Pro will be available soon." : "During the beta every feature is free.");
   if (s.paywall) {
     $("license-state").textContent = s.hasKey
       ? `Pro is active on this device (key ${s.key}).`
