@@ -1,6 +1,6 @@
 import { test, describe } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 
 import { ByteWriter, crc32, sha256, hex, utf8, roundHalfEven, concat } from "../web/js/bytes.js";
@@ -11,11 +11,11 @@ import {
   encodeCoords, decodeCoords, sm16, fromSm16, splitLong, fillImageEffect,
 } from "../web/js/sdocx.js";
 import { Font, validateFontData } from "../web/js/fonts.js";
-import { layoutText } from "../web/js/layout.js";
-import { toNote, toSvg, toPdf } from "../web/js/render.js";
+import { layoutText, paperRuling } from "../web/js/layout.js";
+import { toNote, toSvg, toPdf, paperMarks } from "../web/js/render.js";
 import { svgStrokes, pdfStrokes, fitToPage, parseTransform, pathPolylines } from "../web/js/vector.js";
 import { fontFromSheet, makeSheet, sheetChars, GUIDE } from "../web/js/sheet.js";
-import { License, LicenseError } from "../web/js/license.js";
+import { License, LicenseError, checkoutLink } from "../web/js/license.js";
 import { loadFont, loadLayout, png, MTIME, WEB } from "./helpers.mjs";
 
 async function sampleNote(seed = 1) {
@@ -259,6 +259,57 @@ describe("fonts and layout", () => {
     assert.equal(acc.length, plain.length + 1);
   });
 
+  test("the four built-in fonts look different", () => {
+    const names = ["sans", "script", "cursive", "roman"];
+    const shapes = names.map((n) => JSON.stringify(["a", "g", "R"].map((c) => loadFont(n).glyph(c, new Random(1)))));
+    assert.equal(new Set(shapes).size, names.length);
+  });
+
+  test("i and j lose their dot under an accent", () => {
+    for (const name of ["sans", "script", "cursive", "roman"]) {
+      const f = loadFont(name);
+      const i = f.glyph("i", new Random(1))[1], uml = f.glyph("\u00ef", new Random(1))[1];
+      const dots = i.filter((s) => Math.max(...s.map((p) => p[1])) < -0.75 * f.xheight);
+      assert.ok(dots.length > 0, name);
+      assert.equal(uml.length, i.length - dots.length + 2, name);
+      for (const d of dots) assert.ok(!uml.some((s) => JSON.stringify(s) === JSON.stringify(d)), name);
+      assert.equal(f.glyph("\u0129", new Random(1))[1].length, i.length - dots.length + 1, name);   // i tilde
+      assert.equal(f.glyph("\u0123", new Random(1))[1].length, f.glyph("g", new Random(1))[1].length + 1, name);
+    }
+  });
+
+  test("d, l, t and L take the caron as an apostrophe on the right", () => {
+    for (const name of ["sans", "script", "cursive", "roman"]) {
+      const f = loadFont(name);
+      const apo = f.glyph("'", new Random(1))[1].length;
+      for (const [ch, base] of [["\u010f", "d"], ["\u013e", "l"], ["\u0165", "t"], ["\u013d", "L"]]) {
+        const [adv0, b] = f.glyph(base, new Random(1));
+        const [adv, g] = f.glyph(ch, new Random(1));
+        assert.equal(g.length, b.length + apo, `${name} ${ch}`);
+        const top = Math.min(...b.flat().map((p) => p[1]));
+        const added = g.slice(b.length).flat();
+        assert.ok(Math.min(...added.map((p) => p[1])) === top, `${name} ${ch} top`);
+        assert.ok(adv >= adv0, `${name} ${ch} advance`);
+      }
+      // other letters keep the caron above
+      assert.equal(f.glyph("\u010d", new Random(1))[1].length, f.glyph("c", new Random(1))[1].length + 1);
+    }
+  });
+
+  test("barred letters: \u0141 \u0142 \u0110 \u0111 \u00d8 \u00f8", () => {
+    for (const name of ["sans", "script", "cursive", "roman"]) {
+      const f = loadFont(name);
+      for (const [ch, base] of [["\u0141", "L"], ["\u0142", "l"], ["\u0110", "D"], ["\u0111", "d"], ["\u00d8", "O"], ["\u00f8", "o"]]) {
+        const [adv0, b] = f.glyph(base, new Random(1));
+        const [adv, g] = f.glyph(ch, new Random(1));
+        assert.equal(adv, adv0);
+        assert.equal(g.length, b.length + 1, `${name} ${ch}`);
+        assert.equal(g[g.length - 1].length, 2);
+      }
+    }
+    assert.equal(layoutText("\u0141\u00f3d\u017a", loadFont("sans"), {}, 1).missing.size, 0);
+  });
+
   test("aliases", () => {
     const f = loadFont("sans");
     assert.ok(f.glyph("\u2019", new Random(1)));
@@ -272,6 +323,22 @@ describe("fonts and layout", () => {
     assert.ok(pages.length > 1);
     assert.equal(missing.size, 0);
     for (const page of pages) for (const s of page) for (const [x, y] of s.points) assert.ok(x > -1 && x < 211 && y > -1 && y < 298);
+  });
+
+  test("grid paper matches Samsung Notes: rows on the ruled-line positions, columns ceil(pitch) apart", () => {
+    for (const [kind, size] of [["grid-narrow", 12], ["grid", 17], ["grid-wide", 28]]) {
+      const lines = kind.replace("grid", "lines");
+      const pitch = size * 1.35 * 4, unit = 1440 / 210;
+      const g = paperMarks(kind).marks, l = paperMarks(lines).marks;
+      const rows = g.filter((m) => m.line[1] === m.line[3]), cols = g.filter((m) => m.line[0] === m.line[2]);
+      assert.deepEqual(rows, l, kind);
+      assert.ok(Math.abs(cols[0].line[0] - Math.ceil(pitch) / unit) < 1e-9, kind);
+      assert.ok(Math.abs(cols[1].line[0] - cols[0].line[0] - Math.ceil(pitch) / unit) < 1e-9, kind);
+      assert.deepEqual(paperRuling(kind), paperRuling(lines));
+    }
+    // measured on a tablet: the normal grid is 92 canvas units (13.4 mm) wide per cell, not 5 mm
+    assert.ok(Math.abs(paperMarks("grid").marks.find((m) => m.line[0] === m.line[2]).line[0] - 92 * 210 / 1440) < 1e-9);
+    assert.equal(paperRuling("dots"), null);
   });
 
   test("layout reports missing characters", () => {
@@ -338,6 +405,19 @@ describe("vector", () => {
     assert.equal(pathPolylines("M0 0 L10").length, 0);
   });
 
+  test("rounded rectangles keep their rounded corners", () => {
+    const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="100mm" height="100mm" viewBox="0 0 100 100">' +
+      '<rect x="10" y="10" width="40" height="20" rx="5"/><rect x="0" y="50" width="10" height="10" ry="50"/></svg>';
+    const [a, b] = svgStrokes(svg);
+    assert.ok(a.length > 20);
+    assert.deepEqual(a[0], [15, 10]);
+    assert.ok(Math.hypot(a[a.length - 1][0] - 15, a[a.length - 1][1] - 10) < 1e-9);
+    assert.ok(!a.some(([x, y]) => Math.hypot(x - 10, y - 10) < 1));    // no square corner
+    for (const [x, y] of a) assert.ok(x > 9.99 && x < 50.01 && y > 9.99 && y < 30.01);
+    // ry alone sets rx too, clamped to half the side: a circle
+    for (const [x, y] of b) assert.ok(Math.abs(Math.hypot(x - 5, y - 55) - 5) < 0.01);
+  });
+
   test("rejects entity declarations", () => {
     assert.throws(() => svgStrokes('<!DOCTYPE x [<!ENTITY a "b">]><svg/>'), /entity/);
   });
@@ -401,6 +481,22 @@ describe("handwriting sheet", () => {
     assert.equal(report.characters, 0);
     assert.equal(report.missing.length, sheetChars(layout).length);
   });
+
+  test("the shipped sheet and samples were written by the current writer", async () => {
+    // Samsung Notes hides the last page unless an empty spare page follows it, and draws sparse straight
+    // strokes as arcs; files written before those fixes show the problems on a tablet
+    const files = [join(WEB, "assets", "typetoink-sheet-v1.sdocx"),
+      ...readdirSync(join(WEB, "samples")).filter((f) => f.endsWith(".sdocx")).map((f) => join(WEB, "samples", f))];
+    for (const f of files) {
+      const data = new Uint8Array(readFileSync(f));
+      assert.deepEqual(await verify(data), [], f);
+      const pages = (await readZip(data)).names().filter((n) => n.endsWith(".page")).length;
+      assert.equal(pages, (await readStrokes(data)).length + 1, `${f}: spare end page`);
+    }
+    const sheet = await readStrokes(new Uint8Array(readFileSync(files[0])));
+    const box = sheet[0].strokes.find((s) => s.color === GUIDE);
+    assert.ok(box.points.length > 20, "box outlines carry evenly spaced points");
+  });
 });
 
 describe("licence", () => {
@@ -419,7 +515,7 @@ describe("licence", () => {
       if (url.endsWith("/activate")) return body.key === "FULL"
         ? { status: 403, ok: false, json: async () => ({ detail: "limit reached" }) }
         : { status: 200, ok: true, json: async () => ({ id: "act-1" }) };
-      if (url.endsWith("/validate")) return { status: 200, ok: true, json: async () => ({ status: "granted" }) };
+      if (url.endsWith("/validate")) return { status: 200, ok: true, json: async () => ({ status: "granted", limit_activations: 3 }) };
       return { status: 204, ok: true, json: async () => ({}) };
     };
     const storage = mem();
@@ -435,7 +531,116 @@ describe("licence", () => {
     assert.equal(calls.at(-1)[0], "deactivate");
     assert.equal(calls.at(-1)[1].activation_id, "act-1");
     assert.equal(l.pro, false);
-    await assert.rejects(l.activate("FULL"), (e) => e.kind === "invalid" && /maximum number of devices/.test(e.message));
+    await assert.rejects(l.activate("FULL"), (e) => e.kind === "invalid" && /already used in 3 browsers/.test(e.message));
+  });
+
+  // a fake Polar: keys {key: {status, limit, activations: Set}}, following the customer-portal API
+  function polar(keys) {
+    const calls = [];
+    let next = 0;
+    const res = (status, body) => ({ status, ok: status >= 200 && status < 300, json: async () => body });
+    const fetch = async (url, init) => {
+      const b = JSON.parse(init.body), action = url.split("/").pop(), k = keys[b.key];
+      calls.push([action, b]);
+      if (b.organization_id !== "org-test") return res(422, { detail: "bad organization_id" });
+      if (action === "activate") {
+        if (!k) return res(404, { error: "ResourceNotFound" });
+        if (k.status !== "granted" || k.limit === null || k.activations.size >= k.limit) return res(403, { error: "NotPermitted" });
+        const id = `act-${++next}`;
+        k.activations.add(id);
+        return res(200, { id, label: b.label });
+      }
+      if (action === "validate") {
+        if (!k || k.status !== "granted" || (b.activation_id && !k.activations.has(b.activation_id))) return res(404, { error: "ResourceNotFound" });
+        return res(200, { status: "granted", limit_activations: k.limit, expires_at: null });
+      }
+      if (action === "deactivate") {
+        if (!k || !k.activations.delete(b.activation_id)) return res(404, {});
+        return res(204, null);
+      }
+      return res(404, {});
+    };
+    return { fetch, calls };
+  }
+  const key = (over = {}) => ({ status: "granted", limit: 3, activations: new Set(), ...over });
+
+  test("Polar: a key without an activation limit is accepted without a device slot", async () => {
+    const p = polar({ OPEN: key({ limit: null }) });
+    const l = new License(cfg({ activationLimit: true }), { storage: mem(), fetch: p.fetch });
+    await l.activate("OPEN");
+    assert.equal(l.pro, true);
+    assert.deepEqual(p.calls.map((c) => c[0]), ["activate", "validate", "validate"]);
+    await l.forget();
+    assert.equal(p.calls.at(-1)[0], "validate");          // nothing to deactivate
+  });
+
+  test("Polar: a revoked key is refused with a clear message", async () => {
+    const p = polar({ OLD: key({ status: "revoked" }) });
+    await assert.rejects(new License(cfg({ activationLimit: true }), { storage: mem(), fetch: p.fetch }).activate("OLD"),
+      (e) => e.kind === "invalid" && /no longer valid/.test(e.message));
+  });
+
+  test("Polar: a device removed in the customer portal gets a new slot instead of locking the buyer out", async () => {
+    const k = key();
+    const p = polar({ K: k });
+    const storage = mem();
+    const l = new License(cfg({ activationLimit: true }), { storage, fetch: p.fetch });
+    await l.activate("K");
+    k.activations.clear();                                // the buyer removed this browser in the portal
+    await l.activate("K");
+    assert.equal(l.pro, true);
+    assert.deepEqual([...k.activations], ["act-2"]);
+    assert.equal(JSON.parse(storage.getItem("typetoink.license.v1")).activationId, "act-2");
+  });
+
+  test("Polar: the activation limit, then a free slot after Remove key elsewhere", async () => {
+    const k = key({ limit: 1 });
+    const p = polar({ K: k });
+    const a = new License(cfg({ activationLimit: true }), { storage: mem(), fetch: p.fetch });
+    const b = new License(cfg({ activationLimit: true }), { storage: mem(), fetch: p.fetch });
+    await a.activate("K");
+    await assert.rejects(b.activate("K"), /already used in 1 browser, /);
+    await a.forget();
+    await b.activate("K");
+    assert.equal(b.pro, true);
+    assert.equal(a.pro, false);
+  });
+
+  test("Polar: a wrong organization id is a site problem and never removes a cached licence", async () => {
+    const storage = mem();
+    let now = 1_000_000_000_000;
+    const good = polar({ K: key() });
+    await new License(cfg({ activationLimit: true }), { storage, fetch: good.fetch, now: () => now }).activate("K");
+    now += 8 * 86400000;
+    const bad = new License(cfg({ activationLimit: true, polarOrganizationId: "typo" }), { storage, fetch: good.fetch, now: () => now });
+    assert.equal((await bad.refresh()).pro, true);
+    await assert.rejects(new License(cfg({ polarOrganizationId: "typo" }), { storage: mem(), fetch: good.fetch }).activate("K"),
+      (e) => e.kind === "config");
+  });
+
+  test("paywall on: free limits, then Pro after a key, then free again after Remove key", async () => {
+    const p = polar({ K: key() });
+    const l = new License(cfg({ activationLimit: true, free: { pagesPerNote: 1, handwritingFonts: 1, pdfImportPages: 1, downloadsPerDay: 3 } }),
+      { storage: mem(), fetch: p.fetch });
+    assert.equal(l.limits().pagesPerNote, 1);
+    assert.equal(l.downloadsLeft(), 3);
+    await l.activate("K");
+    assert.equal(l.limits().pagesPerNote, Infinity);
+    assert.equal(l.downloadsLeft(), Infinity);
+    assert.equal(l.state().hasKey, true);
+    await l.forget();
+    assert.equal(l.limits().pagesPerNote, 1);
+  });
+
+  test("checkout links: https only, and only with the paywall on", () => {
+    const c = cfg({ checkoutUrlYearly: "https://buy.polar.sh/polar_cl_yearly", checkoutUrlLifetime: "javascript:alert(1)",
+      yearlyPrice: "9.99 EUR", lifetimePrice: "19.99 EUR" });
+    assert.deepEqual(checkoutLink(c, "yearly"), { href: "https://buy.polar.sh/polar_cl_yearly", label: "Buy yearly, 9.99 EUR" });
+    assert.equal(checkoutLink(c, "lifetime"), null);
+    assert.equal(checkoutLink({ ...c, checkoutUrlLifetime: "http://buy.polar.sh/x" }, "lifetime"), null);
+    assert.equal(checkoutLink({ ...c, checkoutUrlLifetime: "" }, "lifetime"), null);
+    assert.deepEqual(checkoutLink({ ...c, checkoutUrlLifetime: "https://buy.polar.sh/polar_cl_life" }, "lifetime").label, "Buy lifetime, 19.99 EUR");
+    assert.equal(checkoutLink({ ...c, paywallEnabled: false }, "yearly"), null);
   });
 
   test("free downloads per day are counted per browser and reset the next day", () => {

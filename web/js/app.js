@@ -7,7 +7,7 @@ import { toNote, toPdf, toSvg } from "./render.js";
 import { drawPage, drawAlphabet } from "./preview.js";
 import { fontFromSheet, sheetChars } from "./sheet.js";
 import { svgStrokes, pdfStrokes, fitToPage } from "./vector.js";
-import { License, LicenseError } from "./license.js";
+import { License, LicenseError, checkoutLink } from "./license.js";
 import { fontStore, newId } from "./storage.js";
 import { Random } from "./random.js";
 
@@ -498,16 +498,17 @@ function renderLicense() {
   $("price-yearly").textContent = CONFIG.yearlyPrice;
   $("price-lifetime").textContent = CONFIG.lifetimePrice;
   $("price-lifetime-regular").textContent = CONFIG.lifetimeRegular;
-  const plans = [["buy", CONFIG.checkoutUrlYearly, `Buy yearly, ${CONFIG.yearlyPrice}`],
-    ["buy-lifetime", CONFIG.checkoutUrlLifetime, `Buy lifetime, ${CONFIG.lifetimePrice}`]];
   let live = false;
-  for (const [id, url, label] of plans) {
+  for (const [id, plan] of [["buy", "yearly"], ["buy-lifetime", "lifetime"]]) {
     const btn = $(id);
-    if (s.paywall && url) {
+    const link = checkoutLink(CONFIG, plan);
+    if (link) {
       live = true;
-      btn.href = url;
-      btn.textContent = label;
+      btn.href = link.href;
+      btn.textContent = link.label;
       btn.removeAttribute("aria-disabled");
+      btn.removeAttribute("role");
+      btn.target = "_blank";   // checkout in a new tab, so the key can be pasted here afterwards
       btn.rel = "noopener";
     } else {
       btn.removeAttribute("href");
@@ -517,7 +518,7 @@ function renderLicense() {
     }
   }
   $("buy-note").textContent = live
-    ? "Payment is handled by Polar. You receive a licence key by email."
+    ? "Checkout opens in a new tab and is handled by Polar. Your licence key arrives by email; enter it in the Pro licence box of the app."
     : (s.paywall ? "Pro will be available soon." : "During the beta every feature is free.");
   if (s.paywall) {
     $("license-state").textContent = s.hasKey

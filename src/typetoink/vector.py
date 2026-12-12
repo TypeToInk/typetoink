@@ -243,7 +243,17 @@ def svg_strokes(svg_text: str):
             lines = [pts] if len(pts) > 1 else []
         elif t == "rect":
             x, y, w, h = g("x"), g("y"), g("width"), g("height")
-            if w > 0 and h > 0:
+            # rounded corners: a missing or negative rx takes ry and the other way round, both at most half the side
+            ax = g("rx", -1.0) if el.get("rx") is not None else -1.0
+            ay = g("ry", -1.0) if el.get("ry") is not None else -1.0
+            rx = min(ax if ax >= 0 else ay if ay >= 0 else 0.0, w / 2)
+            ry = min(ay if ay >= 0 else ax if ax >= 0 else 0.0, h / 2)
+            if w > 0 and h > 0 and rx > 0 and ry > 0:
+                a = "A%r %r 0 0 1 " % (rx, ry)
+                lines = path_polylines("M%r %rH%r%s%r %rV%r%s%r %r" % (x + rx, y, x + w - rx, a, x + w, y + ry, y + h - ry, a,
+                                                                       x + w - rx, y + h) +
+                                       "H%r%s%r %rV%r%s%r %rZ" % (x + rx, a, x, y + h - ry, y + ry, a, x + rx, y))
+            elif w > 0 and h > 0:
                 lines = [[(x, y), (x + w, y), (x + w, y + h), (x, y + h), (x, y)]]
         elif t == "circle":
             r = g("r")

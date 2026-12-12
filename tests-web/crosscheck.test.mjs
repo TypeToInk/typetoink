@@ -10,7 +10,7 @@ import { spawnSync } from "node:child_process";
 
 import { Note, Pen, PAPER, verify, readStrokes, SdocxFile } from "../web/js/sdocx.js";
 import { layoutText } from "../web/js/layout.js";
-import { toNote } from "../web/js/render.js";
+import { toNote, paperMarks } from "../web/js/render.js";
 import { makeSheet, fontFromSheet } from "../web/js/sheet.js";
 import { svgStrokes, pdfStrokes, fitToPage } from "../web/js/vector.js";
 import { Random } from "../web/js/random.js";
@@ -194,12 +194,35 @@ s = make_sheet(seed=7); s.mtime = T; s.save(os.path.join(out, "sheet-blank.sdocx
 
   test("the JS PDF reader reads a Python-written PDF", async () => {
     const out = join(dir, "py-plotter.pdf");
-    const r = python(["-m", "typetoink", "write", "Plotter", "-o", out, "--seed", "1", "--font", "sans"]);
+    const r = python(["-m", "typetoink", "write", "Plotter", "-o", out, "--seed", "1", "--font", "sans", "--paper", "plain"]);
     assert.equal(r.status, 0, r.stderr);
     const back = await pdfStrokes(new Uint8Array(readFileSync(out)));
     const js = layoutText("Plotter", loadFont("sans"), {}, 1).pages[0];
     assert.equal(back[0].lines.length, js.length);
     assert.ok(Math.abs(back[0].lines[0][0][0] - js[0].points[0][0]) < 0.01);
+  });
+
+  test("composed letters and paper patterns are the same in Python", () => {
+    const CH = "\u00ef\u00ed\u0129\u0135\u010f\u013e\u0165\u013d\u0141\u0142\u0110\u0111\u00d8\u00f8\u010d\u017e\u00e9\u0105";
+    const code = "import sys, json, random\nfrom typetoink.fonts import Font\nfrom typetoink.render import paper_marks\n" +
+      `CH = ${asciiJson(CH)}\nout = {}\n` +
+      "for n in ['sans', 'script', 'cursive', 'roman']:\n    f = Font.load(n); rng = random.Random(3)\n" +
+      "    out[n] = [[g[0], [[list(p) for p in s] for s in g[1]]] if g else None for g in (f.glyph(c, rng) for c in CH)]\n" +
+      "out['paper'] = {k: paper_marks(k) for k in ['plain', 'lines', 'lines-wide', 'grid-narrow', 'grid', 'dots', 'dots-wide']}\n" +
+      "print(json.dumps(out))";
+    const r = python(["-c", code]);
+    assert.equal(r.status, 0, r.stderr);
+    const py = JSON.parse(r.stdout);
+    for (const n of ["sans", "script", "cursive", "roman"]) {
+      const f = loadFont(n), rng = new Random(3);
+      assert.deepEqual([...CH].map((c) => f.glyph(c, rng)), py[n], n);
+    }
+    for (const [k, v] of Object.entries(py.paper)) {
+      const js = paperMarks(k);
+      assert.equal(js.color, v.color, k);
+      assert.equal(js.width, v.width, k);
+      assert.deepEqual(js.marks.map((m) => (m.dot ? ["dot", ...m.dot] : ["line", ...m.line])), v.marks, k);
+    }
   });
 
   test("Python's font_from_sheet agrees with the JS port", async () => {

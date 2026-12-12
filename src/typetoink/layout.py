@@ -33,9 +33,11 @@ class Style:
 
 
 def paper_ruling(paper: str, page_w: float = 210.0):
-    """(first line, pitch) in mm of Samsung Notes ruled paper ('lines-narrow', 'lines', 'lines-wide'),
-    or None for other papers. Pitch = size * 1.35 * (page width / 360), size 12, 17 or 28."""
-    sizes = {"lines-narrow": 12.0, "lines": 17.0, "lines-wide": 28.0}
+    """(first line, pitch) in mm of Samsung Notes ruled or grid paper ('lines', 'grid' and their '-narrow' and
+    '-wide' kinds), or None for other papers. Pitch = size * 1.35 * (page width / 360), size 12, 17 or 28.
+    Grid rows sit exactly where ruled lines do."""
+    sizes = {"lines-narrow": 12.0, "lines": 17.0, "lines-wide": 28.0,
+             "grid-narrow": 12.0, "grid": 17.0, "grid-wide": 28.0}
     if paper not in sizes:
         return None
     density = 1440 / 360.0

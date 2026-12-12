@@ -29,6 +29,17 @@ function defaultStorage() {
   }
 }
 
+/** checkout link for a plan ("yearly" or "lifetime"): {href, label} when it can be offered, else null */
+export function checkoutLink(config, plan) {
+  if (!config.paywallEnabled) return null;
+  const url = plan === "lifetime" ? config.checkoutUrlLifetime : config.checkoutUrlYearly;
+  const price = plan === "lifetime" ? config.lifetimePrice : config.yearlyPrice;
+  let u;
+  try { u = new URL(String(url || "")); } catch (err) { return null; }
+  if (u.protocol !== "https:") return null;
+  return { href: u.href, label: `Buy ${plan === "lifetime" ? "lifetime" : "yearly"}, ${price}` };
+}
+
 export function maskKey(key) {
   const k = String(key || "");
   return k.length <= 8 ? "****" : `${k.slice(0, 4)}...${k.slice(-4)}`;
@@ -138,19 +149,36 @@ export class License {
     }
   }
 
-  /** register this browser as one of the key's devices (Polar activation limit); returns the activation id */
+  /**
+   * register this browser as one of the key's devices (Polar activation limit); returns the activation id,
+   * or null for a key whose benefit has no activation limit
+   */
   async _activateDevice(key) {
     const res = await this._post("activate", {
       key, organization_id: this.config.polarOrganizationId, label: `Browser ${this._deviceId()}`,
     });
     if (res.status === 403) {
-      let detail = "";
-      try { detail = (await res.json()).detail || ""; } catch (err) { detail = ""; }
-      throw new LicenseError("This licence key is already used on the maximum number of devices, or it is no longer " +
-        "valid. Remove a device in your Polar customer portal, then try again." + (detail ? ` (${detail})` : ""), "invalid");
+      // Polar answers 403 for a full key, for a revoked, disabled or expired key, and for a key without
+      // activations; a plain validation tells them apart
+      const v = await this._post("validate", { key, organization_id: this.config.polarOrganizationId });
+      let body = null;
+      if (v.ok) { try { body = await v.json(); } catch (err) { body = null; } }
+      if (body && body.status === "granted" && (body.limit_activations === null || body.limit_activations === undefined)) {
+        return null;
+      }
+      if (body && body.status === "granted") {
+        const n = body.limit_activations;
+        throw new LicenseError(`This licence key is already used in ${n} browser${n === 1 ? "" : "s"}, the most it allows. ` +
+          "Remove one in your Polar customer portal (or press \"Remove from this device\" in a browser you no longer use), then try again.",
+        "invalid");
+      }
+      throw new LicenseError("This licence key is no longer valid (revoked, disabled or expired).", "invalid");
     }
-    if (res.status === 404 || res.status === 422) {
+    if (res.status === 404) {
       throw new LicenseError("This licence key was not found. Check that you copied the whole key.", "invalid");
+    }
+    if (res.status === 422) {
+      throw new LicenseError("Licence checks are not set up correctly on this site. Please try again later.", "config");
     }
     if (!res.ok) throw new LicenseError(`The licence server answered with an error (${res.status}). Please try again later.`, "network");
     let body;
@@ -169,11 +197,18 @@ export class License {
       throw new LicenseError("Licence checks are not set up on this site yet.", "config");
     }
     const prev = this._load();
-    let activationId = null;
-    if (this.config.activationLimit) {
-      activationId = prev && prev.key === key && prev.activationId ? prev.activationId : await this._activateDevice(key);
+    let rec;
+    if (this.config.activationLimit && prev && prev.key === key && prev.activationId) {
+      // reuse this browser's device slot; when it was removed in the customer portal, take a new one
+      try {
+        rec = await this._validate(key, prev.activationId);
+      } catch (err) {
+        if (err.kind !== "invalid") throw err;
+        rec = await this._validate(key, await this._activateDevice(key));
+      }
+    } else {
+      rec = await this._validate(key, this.config.activationLimit ? await this._activateDevice(key) : null);
     }
-    const rec = await this._validate(key, activationId);
     this._save(rec);
     return rec;
   }
@@ -182,8 +217,13 @@ export class License {
     const body0 = { key, organization_id: this.config.polarOrganizationId };
     if (activationId) body0.activation_id = activationId;
     const res = await this._post("validate", body0);
-    if (res.status === 404 || res.status === 422 || res.status === 403 || res.status === 401) {
-      throw new LicenseError("This licence key was not found. Check that you copied the whole key.", "invalid");
+    // Polar: 404 = not found, revoked, disabled or expired, or this browser's activation was removed
+    if (res.status === 404 || res.status === 403 || res.status === 401) {
+      throw new LicenseError("This licence key was not found or is no longer valid. Check that you copied the whole key.",
+        "invalid");
+    }
+    if (res.status === 422) {
+      throw new LicenseError("Licence checks are not set up correctly on this site. Please try again later.", "config");
     }
     if (!res.ok) {
       throw new LicenseError(`The licence server answered with an error (${res.status}). Please try again later.`, "network");

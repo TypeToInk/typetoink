@@ -70,7 +70,7 @@ def main(argv=None):
         if ext == ".svg":
             open(a.out, "w", encoding="utf-8").write(to_svg(pages[0], paper=a.paper))
         elif ext == ".pdf":
-            open(a.out, "wb").write(to_pdf(pages))
+            open(a.out, "wb").write(to_pdf(pages, paper=a.paper))
         else:
             to_note(pages, paper=a.paper, seed=a.seed).save(a.out)
         print("wrote %s (%d page(s), %d strokes)" % (a.out, len(pages), sum(len(p) for p in pages)))
@@ -95,6 +95,9 @@ def main(argv=None):
     elif a.cmd == "font":
         from .sheet import font_from_sheet
         font, rep = font_from_sheet(a.sheet, a.name)
+        if not rep["characters"]:
+            ap.exit(1, "no handwriting found in the boxes of %s: write in them with a dark or coloured pen and "
+                       "export the note again\n" % a.sheet)
         json.dump(font, open(a.out, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
         print("wrote %s: %d characters, cap height %.1f mm" % (a.out, rep["characters"], rep["cap_height_mm"]))
         if rep["missing"]:

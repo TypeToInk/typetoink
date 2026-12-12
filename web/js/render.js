@@ -20,17 +20,10 @@ function firstPen(pages) {
 
 const fmt2 = (v) => v.toFixed(2);
 
-function range(a, b, step) {
-  const out = [];
-  for (let v = a; v < b; v += step) out.push(v);
-  return out;
-}
-
 /** paper pattern lines in mm: [{kind: 'dot'|'line', ...}] shared by the SVG, PDF and canvas preview */
 export function paperMarks(paper, w = 210.0, h = 297.0) {
   const p = paper || "plain";
-  const step = p.endsWith("-narrow") ? 4 : p.endsWith("-wide") ? 7 : 5;
-  // lines and dots follow Samsung Notes' own spacing: pitch = size * 1.35 * (1440 / 360) canvas units
+  // lines, grid and dots follow Samsung Notes' own spacing: pitch = size * 1.35 * (1440 / 360) canvas units
   const size = p.endsWith("-narrow") ? 12 : p.endsWith("-wide") ? 28 : 17;
   const unit = 1440 / w;                    // canvas units per mm
   const pitch = size * 1.35 * 4;
@@ -47,11 +40,12 @@ export function paperMarks(paper, w = 210.0, h = 297.0) {
     return { color: "#b9c8e6", width: 0.2, marks: out };
   }
   if (p.startsWith("grid")) {
-    return {
-      color: "#d5dbe6", width: 0.15,
-      marks: [...range(step, Math.trunc(h), step).map((y) => ({ line: [0, y, w, y] })),
-        ...range(step, Math.trunc(w), step).map((x) => ({ line: [x, 0, x, h] }))],
-    };
+    // rows sit where ruled lines are; columns are ceil(pitch) canvas units apart
+    const out = [];
+    for (let y = first / unit; y < h; y += pitch / unit) out.push({ line: [0, y, w, y] });
+    const col = Math.ceil(pitch) / unit;
+    for (let x = col; x < w; x += col) out.push({ line: [x, 0, x, h] });
+    return { color: "#d5dbe6", width: 0.15, marks: out };
   }
   return { color: "#ffffff", width: 0, marks: [] };
 }
@@ -59,8 +53,8 @@ export function paperMarks(paper, w = 210.0, h = 297.0) {
 function paperSvg(paper, w, h) {
   const pm = paperMarks(paper, w, h);
   return pm.marks.map((m) => (m.dot
-    ? `<circle cx="${m.dot[0]}" cy="${m.dot[1]}" r="0.25" fill="${pm.color}"/>`
-    : `<line x1="${m.line[0]}" y1="${m.line[1]}" x2="${m.line[2]}" y2="${m.line[3]}" stroke="${pm.color}" stroke-width="${pm.width}"/>`)).join("");
+    ? `<circle cx="${fmt2(m.dot[0])}" cy="${fmt2(m.dot[1])}" r="0.25" fill="${pm.color}"/>`
+    : `<line x1="${fmt2(m.line[0])}" y1="${fmt2(m.line[1])}" x2="${fmt2(m.line[2])}" y2="${fmt2(m.line[3])}" stroke="${pm.color}" stroke-width="${pm.width}"/>`)).join("");
 }
 
 const pts2 = (s) => (s.points.length > 1 ? s.points : [s.points[0], [s.points[0][0] + 0.05, s.points[0][1] + 0.05]]);

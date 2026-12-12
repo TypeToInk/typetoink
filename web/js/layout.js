@@ -21,11 +21,14 @@ export const DEFAULT_STYLE = Object.freeze({
 });
 
 /**
- * [first line, pitch] in mm of Samsung Notes ruled paper ("lines-narrow", "lines", "lines-wide"),
- * or null for other papers. Pitch = size * 1.35 * (page width / 360), size 12, 17 or 28.
+ * [first line, pitch] in mm of Samsung Notes ruled or grid paper ("lines", "grid" and their "-narrow" and
+ * "-wide" kinds), or null for other papers. Pitch = size * 1.35 * (page width / 360), size 12, 17 or 28.
+ * Grid rows sit exactly where ruled lines do.
  */
 export function paperRuling(paper, pageW = 210.0) {
-  const sizes = { "lines-narrow": 12.0, "lines": 17.0, "lines-wide": 28.0 };
+  const sizes = {
+    "lines-narrow": 12.0, "lines": 17.0, "lines-wide": 28.0, "grid-narrow": 12.0, "grid": 17.0, "grid-wide": 28.0,
+  };
   if (!(paper in sizes)) return null;
   const density = 1440 / 360.0;
   const pitch = sizes[paper] * 1.35 * density;

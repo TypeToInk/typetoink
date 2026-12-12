@@ -44,6 +44,8 @@ const MARK_SHAPES = {
   "\u0328": [[20, 0, -30, 60, 30, 110]],                         // ogonek (below)
 };
 const BELOW = new Set(["\u0327", "\u0328"]);
+// letters drawn as a base letter with a stroke through it (they have no Unicode decomposition)
+const BARRED = { "\u0141": "L", "\u0142": "l", "\u0110": "D", "\u0111": "d", "\u00d8": "O", "\u00f8": "o" };
 
 const isUpper = (c) => c !== c.toLowerCase() && c === c.toUpperCase();
 const isDigit = (c) => /^\p{Nd}$/u.test(c);
@@ -98,11 +100,26 @@ export class Font {
       const parts = [...ALIAS[ch]].map((c) => this.glyph(c, rng));
       if (parts.every(Boolean)) return concatGlyphs(parts);
     }
+    if (ch in BARRED && this.glyphs.has(BARRED[ch])) return this._barred(ch, rng);
     const d = [...ch.normalize("NFD")];
     if (d.length >= 2 && this.glyphs.has(d[0])) {
       const [adv, base] = this._pick(d[0], rng);
-      const strokes = [...base];
+      let strokes = [...base];
       const top = isUpper(d[0]) || isDigit(d[0]) || "bdfhklt".includes(d[0]) ? this.cap : this.xheight;
+      // i and j lose their dot under a mark above (\u00ef, \u00ed): drop strokes that stay above the x-height
+      if ("ij".includes(d[0]) && d.slice(1).some((m) => !BELOW.has(m))) {
+        const kept = strokes.filter((s) => Math.max(...s.map((p) => p[1])) >= -0.75 * this.xheight);
+        if (kept.length) strokes = kept;
+      }
+      // d, l, t and L take the caron as an apostrophe beside the stem (\u010f \u013e \u0165 \u013d)
+      if (d.length === 2 && d[1] === "\u030c" && "dltL".includes(d[0]) && strokes.length) {
+        const pts = strokes.flat();
+        const y0 = Math.min(...pts.map((p) => p[1]));
+        const ax = Math.max(...pts.filter((p) => p[1] <= y0 + 0.15 * this.cap).map((p) => p[0])) + 40 * (this.em / 1000.0);
+        const [aw, apo] = this._apostrophe(rng);
+        for (const s of apo) strokes.push(s.map(([x, y]) => [ax + x, y0 + y]));
+        return [Math.max(adv, ax + aw + 40 * (this.em / 1000.0)), strokes];
+      }
       d.slice(1).forEach((mark, k) => {
         const shape = this._mark(mark, rng);
         if (!shape) return;
@@ -116,6 +133,41 @@ export class Font {
     const base = firstCodePoint(ch.normalize("NFKD"));
     if (base && base !== ch && this.glyphs.has(base)) return this._pick(base, rng);
     return null;
+  }
+
+  /** \u0141 \u0142 \u0110 \u0111 \u00d8 \u00f8: the base letter with a stroke through it */
+  _barred(ch, rng) {
+    const [adv, base] = this._pick(BARRED[ch], rng);
+    const k = this.em / 1000.0;
+    const pts = base.flat();
+    if (!pts.length) return [adv, [...base]];
+    const xs = pts.map((p) => p[0]), ys = pts.map((p) => p[1]);
+    const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+    const band = pts.filter((p) => p[1] <= y0 + 0.15 * this.cap).map((p) => p[0]);
+    const sx = (Math.min(...band) + Math.max(...band)) / 2;
+    let bar;
+    if (ch === "\u0141" || ch === "\u0142") {
+      const y = (y0 + y1) / 2;
+      bar = [[sx - 100 * k, y + 60 * k], [sx + 100 * k, y - 60 * k]];
+    } else if (ch === "\u0110") bar = [[x0 - 40 * k, y0 / 2], [x0 + 0.35 * (x1 - x0), y0 / 2]];
+    else if (ch === "\u0111") bar = [[sx - 120 * k, (y0 - this.xheight) / 2], [sx + 60 * k, (y0 - this.xheight) / 2]];
+    else bar = [[x0 - 30 * k, y1 + 30 * k], [x1 + 30 * k, y0 - 30 * k]];
+    return [adv, [...base, bar]];
+  }
+
+  /** -> [width, strokes] of an apostrophe with its top-left corner at (0, 0) */
+  _apostrophe(rng) {
+    let strokes;
+    if (this.glyphs.has("'")) strokes = this._pick("'", rng)[1];
+    else {
+      const k = this.em / 1000.0;
+      strokes = [[[30 * k, 0], [0, 150 * k]]];
+    }
+    const pts = strokes.flat();
+    if (!pts.length) return [0, []];
+    const x0 = Math.min(...pts.map((p) => p[0])), x1 = Math.max(...pts.map((p) => p[0]));
+    const y0 = Math.min(...pts.map((p) => p[1]));
+    return [x1 - x0, strokes.map((s) => s.map(([x, y]) => [x - x0, y - y0]))];
   }
 
   _mark(mark, rng) {

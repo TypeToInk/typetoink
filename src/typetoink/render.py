@@ -1,6 +1,7 @@
 """Turn pages of strokes (mm, y down) into a Samsung Notes note, SVG or PDF."""
 from __future__ import annotations
 
+import math
 import zlib
 
 from .sdocx import Note, Paper, Pen
@@ -24,19 +25,53 @@ def _first_pen(pages):
     return Pen()
 
 
+def paper_marks(paper, w=210.0, h=297.0):
+    """paper pattern in mm, the same as the web app's preview: {'color', 'width', 'marks': [('dot', x, y) |
+    ('line', x1, y1, x2, y2)]}. Lines, grid and dots follow Samsung Notes' own spacing:
+    pitch = size * 1.35 * (1440 / 360) canvas units, size 12, 17 or 28."""
+    p = paper or "plain"
+    size = 12 if p.endswith("-narrow") else 28 if p.endswith("-wide") else 17
+    unit = 1440 / w                         # canvas units per mm
+    pitch = size * 1.35 * 4
+    first = 40 * pitch / math.ceil(pitch)
+    out = []
+    if p.startswith("dots"):
+        px = (math.ceil(pitch) + 6) / unit
+        x = 0.0
+        while x < w:
+            y = first / unit
+            while y < h:
+                out.append(("dot", x, y))
+                y += pitch / unit
+            x += px
+        return {"color": "#c9c9c9", "width": 0.5, "marks": out}
+    if p.startswith("lines") or p.startswith("grid"):
+        y = first / unit
+        while y < h:
+            out.append(("line", 0, y, w, y))
+            y += pitch / unit
+        if p.startswith("lines"):
+            return {"color": "#b9c8e6", "width": 0.2, "marks": out}
+        col = math.ceil(pitch) / unit       # grid columns are ceil(pitch) canvas units apart
+        x = col
+        while x < w:
+            out.append(("line", x, 0, x, h))
+            x += col
+        return {"color": "#d5dbe6", "width": 0.15, "marks": out}
+    return {"color": "#ffffff", "width": 0, "marks": []}
+
+
 def _paper_svg(paper, w, h):
-    if paper.startswith("dots"):
-        return "".join('<circle cx="%d" cy="%d" r="0.25" fill="#c9c9c9"/>' % (x, y)
-                       for x in range(5, int(w), 5) for y in range(5, int(h), 5))
-    if paper.startswith("lines"):
-        return "".join('<line x1="0" x2="%g" y1="%d" y2="%d" stroke="#b9c8e6" stroke-width="0.2"/>' % (w, y, y)
-                       for y in range(20, int(h), 9))
-    if paper.startswith("grid"):
-        return ("".join('<line x1="0" x2="%g" y1="%d" y2="%d" stroke="#d5dbe6" stroke-width="0.15"/>' % (w, y, y)
-                        for y in range(5, int(h), 5)) +
-                "".join('<line y1="0" y2="%g" x1="%d" x2="%d" stroke="#d5dbe6" stroke-width="0.15"/>' % (h, x, x)
-                        for x in range(5, int(w), 5)))
-    return ""
+    pm = paper_marks(paper, w, h)
+    return "".join('<circle cx="%.2f" cy="%.2f" r="0.25" fill="%s"/>' % (m[1], m[2], pm["color"]) if m[0] == "dot" else
+                   '<line x1="%.2f" y1="%.2f" x2="%.2f" y2="%.2f" stroke="%s" stroke-width="%g"/>'
+                   % (m[1], m[2], m[3], m[4], pm["color"], pm["width"]) for m in pm["marks"])
+
+
+def _rgb(color):
+    c = color.lstrip("#")
+    c = "".join(x + x for x in c) if len(c) == 3 else c[-6:]
+    return tuple(int(c[i:i + 2], 16) / 255 for i in (0, 2, 4))
 
 
 def to_svg(strokes, w=210.0, h=297.0, paper="plain") -> str:
@@ -51,8 +86,8 @@ def to_svg(strokes, w=210.0, h=297.0, paper="plain") -> str:
     return "\n".join(out)
 
 
-def to_pdf(pages, w=210.0, h=297.0) -> bytes:
-    """minimal vector PDF, one page per list of strokes"""
+def to_pdf(pages, w=210.0, h=297.0, paper="plain") -> bytes:
+    """minimal vector PDF, one page per list of strokes; paper adds the background pattern"""
     k = 72 / 25.4
     objs = []
 
@@ -64,9 +99,17 @@ def to_pdf(pages, w=210.0, h=297.0) -> bytes:
     pages_id = len(pages) * 2 + 1          # the page tree object follows the pages
     for strokes in pages:
         ops = ["1 J 1 j"]
+        pm = paper_marks(paper, w, h)
+        if pm["marks"]:
+            r, g, b = _rgb(pm["color"])
+            ops.append("%.3f %.3f %.3f RG %.3f %.3f %.3f rg %.3f w" % (r, g, b, r, g, b, pm["width"] * k))
+            for m in pm["marks"]:
+                if m[0] == "dot":
+                    ops.append("%.2f %.2f %.2f %.2f re f" % ((m[1] - 0.25) * k, (h - m[2] - 0.25) * k, 0.5 * k, 0.5 * k))
+                else:
+                    ops.append("%.2f %.2f m %.2f %.2f l S" % (m[1] * k, (h - m[2]) * k, m[3] * k, (h - m[4]) * k))
         for s in strokes:
-            c = s.color.lstrip("#")
-            r, g, b = (int(c[i:i + 2], 16) / 255 for i in (0, 2, 4))
+            r, g, b = _rgb(s.color)
             pts = s.points if len(s.points) > 1 else [s.points[0], (s.points[0][0] + 0.05, s.points[0][1] + 0.05)]
             ops.append("%.3f %.3f %.3f RG %.3f w" % (r, g, b, s.width * k))
             ops.append("%.2f %.2f m " % (pts[0][0] * k, (h - pts[0][1]) * k) +

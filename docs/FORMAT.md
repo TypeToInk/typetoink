@@ -96,8 +96,15 @@ note's string table, which names the ink pen.
 
 Page canvas: 1440 units wide; A4 portrait is 1440 x 2036. The page header carries the id, time,
 content bounds, background mode, background colour, background width and the paper template id
-(0 plain, 1 to 3 lines, 4 to 6 grid, 7 to 9 dots, narrow to wide). Ruled paper lines are
-`size * 1.35 * 4` units apart, with size 12, 17 or 28.
+(0 plain, 1 to 3 lines, 4 to 6 grid, 7 to 9 dots, narrow to wide). Samsung Notes draws the
+pattern itself; measured on a tablet:
+
+- pitch = `size * 1.35 * 4` units, with size 12 (narrow), 17 or 28 (wide);
+- ruled lines and grid rows start at `40 * pitch / ceil(pitch)` units from the top and repeat every pitch;
+- grid columns are `ceil(pitch)` units apart, starting at the left edge (92 units, about 13.4 mm, for `grid`);
+- dot rows follow the ruled-line positions, dot columns are `ceil(pitch) + 6` units apart.
+
+`paper_ruling()` (and the web app) put text baselines on these rows for ruled and grid paper.
 
 One layer per page, with its own id and time. The page ends with the page hash and the ASCII text
 `Page for SAMSUNG S-Pen SDK`.

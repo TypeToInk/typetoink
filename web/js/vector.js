@@ -288,7 +288,14 @@ export function svgStrokes(svgText) {
       lines = pts.length > 1 ? [pts] : [];
     } else if (t === "rect") {
       const x = g("x"), y = g("y"), w = g("width"), h = g("height");
-      if (w > 0 && h > 0) lines = [[[x, y], [x + w, y], [x + w, y + h], [x, y + h], [x, y]]];
+      // rounded corners: a missing or negative rx takes ry and the other way round, both at most half the side
+      const ax = el.attrs.rx !== undefined ? g("rx", -1) : -1, ay = el.attrs.ry !== undefined ? g("ry", -1) : -1;
+      const rx = Math.min(ax >= 0 ? ax : ay >= 0 ? ay : 0, w / 2), ry = Math.min(ay >= 0 ? ay : ax >= 0 ? ax : 0, h / 2);
+      if (w > 0 && h > 0 && rx > 0 && ry > 0) {
+        const a = `A${rx} ${ry} 0 0 1 `;
+        lines = pathPolylines(`M${x + rx} ${y}H${x + w - rx}${a}${x + w} ${y + ry}V${y + h - ry}${a}${x + w - rx} ${y + h}` +
+          `H${x + rx}${a}${x} ${y + h - ry}V${y + ry}${a}${x + rx} ${y}Z`);
+      } else if (w > 0 && h > 0) lines = [[[x, y], [x + w, y], [x + w, y + h], [x, y + h], [x, y]]];
     } else if (t === "circle") {
       const r = g("r");
       if (r > 0) lines = [ellipse(g("cx"), g("cy"), r, r)];

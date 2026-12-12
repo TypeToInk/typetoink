@@ -1,3 +1,4 @@
+import contextlib
 import io
 import math
 import os
@@ -203,6 +204,42 @@ class Text(unittest.TestCase):
         acc = f.glyph("é")[1]
         self.assertEqual(len(acc), len(plain) + 1)
 
+    def test_builtin_fonts_differ(self):
+        shapes = {repr([Font.load(n).glyph(c, random.Random(1)) for c in "agR"]) for n in ("sans", "script", "cursive", "roman")}
+        self.assertEqual(len(shapes), 4)
+
+    def test_i_loses_its_dot_under_an_accent(self):
+        for name in ("sans", "script", "cursive", "roman"):
+            f = Font.load(name)
+            i = f.glyph("i", random.Random(1))[1]
+            dots = [s for s in i if max(p[1] for p in s) < -0.75 * f.xheight]
+            self.assertTrue(dots, name)
+            self.assertEqual(len(f.glyph("\u00ef", random.Random(1))[1]), len(i) - len(dots) + 2, name)
+
+    def test_caron_becomes_apostrophe_on_d_l_t(self):
+        for name in ("sans", "script", "cursive", "roman"):
+            f = Font.load(name)
+            apo = len(f.glyph("'", random.Random(1))[1])
+            for ch, base in (("\u010f", "d"), ("\u013e", "l"), ("\u0165", "t"), ("\u013d", "L")):
+                self.assertEqual(len(f.glyph(ch, random.Random(1))[1]), len(f.glyph(base, random.Random(1))[1]) + apo)
+
+    def test_barred_letters(self):
+        f = Font.load("sans")
+        for ch, base in (("\u0141", "L"), ("\u0142", "l"), ("\u0110", "D"), ("\u0111", "d"), ("\u00d8", "O"), ("\u00f8", "o")):
+            self.assertEqual(len(f.glyph(ch, random.Random(1))[1]), len(f.glyph(base, random.Random(1))[1]) + 1)
+
+    def test_grid_paper_follows_samsung_spacing(self):
+        from typetoink import paper_ruling
+        from typetoink.render import paper_marks
+        g = paper_marks("grid")["marks"]
+        rows = [m for m in g if m[2] == m[4]]
+        cols = [m for m in g if m[1] == m[3]]
+        self.assertEqual(rows, paper_marks("lines")["marks"])
+        self.assertAlmostEqual(cols[0][1], 92 * 210 / 1440)
+        self.assertEqual(paper_ruling("grid"), paper_ruling("lines"))
+        self.assertIn('stroke="#d5dbe6"', to_svg([], paper="grid"))
+        self.assertGreater(len(to_pdf([[]], paper="dots")), len(to_pdf([[]])))
+
     def test_layout_wraps_and_paginates(self):
         text = "\n".join("Line %d with a few words to wrap around the page edge nicely" % i for i in range(60))
         pages, missing = layout_text(text, Font.load("sans"), Style(size=5), seed=1)
@@ -246,6 +283,16 @@ class Vector(unittest.TestCase):
         self.assertAlmostEqual(lines[3][-1][1], 50.0)
         path = lines[2]
         self.assertAlmostEqual(path[-1][0], path[0][0])  # closed with Z
+
+    def test_svg_rounded_rect(self):
+        svg = ('<svg xmlns="http://www.w3.org/2000/svg" width="100mm" height="100mm" viewBox="0 0 100 100">'
+               '<rect x="10" y="10" width="40" height="20" rx="5"/><rect x="0" y="50" width="10" height="10" ry="50"/></svg>')
+        a, b = svg_strokes(svg)
+        self.assertGreater(len(a), 20)
+        self.assertEqual(a[0], (15.0, 10.0))
+        self.assertFalse(any(math.hypot(x - 10, y - 10) < 1 for x, y in a))
+        for x, y in b:
+            self.assertAlmostEqual(math.hypot(x - 5, y - 55), 5, places=2)
 
     def test_rejects_entities(self):
         with self.assertRaises(ValueError):
@@ -297,6 +344,19 @@ class Sheet(unittest.TestCase):
     def test_rejects_other_notes(self):
         with self.assertRaises(ValueError):
             font_from_sheet(sample_note().to_bytes())
+
+    def test_cli_refuses_a_blank_sheet(self):
+        from typetoink.__main__ import main
+        d = tempfile.mkdtemp()
+        try:
+            src, out = os.path.join(d, "blank.sdocx"), os.path.join(d, "font.json")
+            make_sheet(src)
+            with self.assertRaises(SystemExit) as cm, contextlib.redirect_stderr(io.StringIO()):
+                main(["font", src, out])
+            self.assertEqual(cm.exception.code, 1)
+            self.assertFalse(os.path.exists(out))
+        finally:
+            shutil.rmtree(d)
 
     def test_guides_use_reserved_colour(self):
         pages = read_strokes(make_sheet().to_bytes())
