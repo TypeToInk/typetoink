@@ -1,5 +1,5 @@
 [build-system]
-requires = ["setuptools>=68"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
@@ -7,24 +7,34 @@ name = "typetoink"
 version = "0.1.0"
 description = "Write editable Samsung Notes (.sdocx) files with real pen strokes: text in stroke fonts or your own handwriting, images, vector drawings."
 readme = "README.md"
-license = {text = "MIT"}
+license = "MIT"
+license-files = ["LICENSE", "NOTICE.md"]
+authors = [{name = "TypeToInk", email = "typetoink@proton.me"}]
 requires-python = ">=3.10"
 keywords = ["samsung notes", "sdocx", "handwriting", "stroke font", "hershey", "pen plotter", "s pen"]
 classifiers = [
     "Development Status :: 4 - Beta",
     "Intended Audience :: Developers",
     "Intended Audience :: End Users/Desktop",
-    "License :: OSI Approved :: MIT License",
     "Operating System :: OS Independent",
     "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Topic :: Multimedia :: Graphics :: Editors :: Vector-Based",
     "Topic :: Multimedia :: Graphics :: Graphics Conversion",
     "Topic :: Text Processing :: Fonts",
 ]
 
 [project.urls]
 Homepage = "https://typetoink.github.io/typetoink/"
-Source = "https://github.com/typetoink/typetoink"
-Issues = "https://github.com/typetoink/typetoink/issues"
+Source = "https://github.com/TypeToInk/typetoink"
+Issues = "https://github.com/TypeToInk/typetoink/issues"
+Documentation = "https://github.com/TypeToInk/typetoink#readme"
+"File format" = "https://github.com/TypeToInk/typetoink/blob/main/docs/FORMAT.md"
 
 [project.scripts]
 typetoink = "typetoink.__main__:main"

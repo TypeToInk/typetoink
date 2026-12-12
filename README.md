@@ -8,7 +8,7 @@ opens in Samsung Notes as ordinary handwriting that you can lasso, move, recolou
 Prefer a website? The free browser app at **https://typetoink.github.io/typetoink/** does the same
 without installing anything, and your files never leave your device.
 
-![A note written with the built-in script font on ruled paper](docs/img/example-note.png)
+![A note written with the built-in script font on ruled paper](https://raw.githubusercontent.com/TypeToInk/typetoink/main/docs/img/example-note.png)
 
 ## Install
 
@@ -16,7 +16,8 @@ without installing anything, and your files never leave your device.
 pip install typetoink
 ```
 
-Python 3.10 or newer, no other dependencies.
+Python 3.10 or newer, no other dependencies. For the latest code from GitHub:
+`pip install git+https://github.com/TypeToInk/typetoink`.
 
 ## Command line
 
@@ -56,20 +57,20 @@ to_note(pages, paper="lines").save("text.sdocx")
 open("text.pdf", "wb").write(to_pdf(pages))
 ```
 
-More in [`examples/`](examples/).
+More in [`examples/`](https://github.com/TypeToInk/typetoink/tree/main/examples).
 
 ### What you get
 
 | Feature | Notes |
 | --- | --- |
-| Pen strokes | Ink pen with colour, width, pressure ramp; strokes are densified and smoothed like pen input |
+| Pen strokes | Ink pen with colour, width, pressure ramp; strokes are densified and smoothed like pen input (`smooth=False` keeps straight lines and corners sharp) |
 | Pages | Any number of A4 portrait pages, each with its own paper |
-| Paper | `plain`, `lines`, `grid`, `dots` (each also `-narrow` and `-wide`) |
+| Paper | `plain`, `lines`, `grid`, `dots` (each also `-narrow` and `-wide`); `paper_ruling()` puts text on the lines of ruled and grid paper |
 | Images | PNG and JPEG as movable image objects |
-| Fonts | Built-in Hershey single-line fonts: `sans`, `script`, `cursive`, `roman` |
+| Fonts | Built-in Hershey single-line fonts: `sans`, `script`, `cursive` (a bolder script) and `roman` (a serif) |
 | Handwriting | Sample sheet as a Samsung Notes note; write in it, export, build a font with 2 variants per character |
-| Accents | Composed automatically (for example `é č ü ô å`), using your own marks when the sheet has them |
-| Vector input | SVG paths and shapes (curves, arcs, transforms) and simple vector PDFs |
+| Accents | Composed automatically (for example `é č ü ô å ï ď ľ ť ł đ ø`), using your own marks when the sheet has them |
+| Vector input | SVG paths and shapes (curves, arcs, rounded rectangles, transforms) and simple vector PDFs |
 | Reading | `read_strokes()` decodes strokes from any `.sdocx`; `verify()` checks the full integrity chain |
 
 ## Your own handwriting
@@ -87,7 +88,7 @@ your writing. Use the font only for your own handwriting.
 A `.sdocx` file is a ZIP archive with `note.note`, one `<uuid>.page` per page, `pageIdInfo.dat`,
 a media manifest and an end tag, followed by a second copy of the end tag. Every object, layer and
 page carries a SHA-256 identity hash, and the note and page manifests are chained together. See
-[`docs/FORMAT.md`](docs/FORMAT.md) for the parts this library writes.
+[`docs/FORMAT.md`](https://github.com/TypeToInk/typetoink/blob/main/docs/FORMAT.md) for the parts this library writes.
 
 TypeToInk builds every structure from scratch; it does not copy bytes from any existing note. All
 ids are random, so files carry no device, account or hardware information.
@@ -108,7 +109,7 @@ passes its `--verify-integrity` check (set `SDOCX_CLI` to run that test locally)
 
 MIT licence. The format knowledge comes from the public reverse-engineering notes of
 [twangodev/sdocx](https://github.com/twangodev/sdocx) (GPL-3.0); no code from that project is
-included. The built-in fonts are converted from the Hershey fonts; see [`NOTICE.md`](NOTICE.md) for
+included. The built-in fonts are converted from the Hershey fonts; see [`NOTICE.md`](https://github.com/TypeToInk/typetoink/blob/main/NOTICE.md) for
 the required acknowledgements.
 
 TypeToInk is not affiliated with, endorsed by or sponsored by Samsung. Samsung and Samsung Notes are
