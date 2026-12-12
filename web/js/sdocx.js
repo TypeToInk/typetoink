@@ -181,6 +181,20 @@ export function densify(pts, step) {
   return out;
 }
 
+/** straight segments with about one point per `step` units */
+export function linear(pts, step) {
+  const out = [pts[0]];
+  for (let i = 1; i < pts.length; i++) {
+    const [x0, y0] = pts[i - 1], [x1, y1] = pts[i];
+    const k = Math.max(1, Math.trunc(Math.hypot(x1 - x0, y1 - y0) / step));
+    for (let j = 1; j <= k; j++) {
+      const t = j / k;
+      out.push([x0 + (x1 - x0) * t, y0 + (y1 - y0) * t]);
+    }
+  }
+  return out;
+}
+
 /** insert points so no delta exceeds the 1/32-unit u16 range */
 export function splitLong(pts) {
   const out = [pts[0]];
@@ -338,7 +352,9 @@ export class Page {
     let pts = points.map(([x, y]) => [this._scale(x), this._scale(y)]);
     if (!pts.length) return this;
     if (pts.length === 1) pts = [pts[0], [pts[0][0] + 0.3, pts[0][1] + 0.3]];
-    if (smooth) pts = densify(pts, 1.5);
+    // Samsung Notes draws a smooth curve through the stored points, so sparse points turn straight
+    // edges into arcs. Unsmoothed strokes get evenly spaced points along each straight segment.
+    pts = smooth ? densify(pts, 1.5) : linear(pts, 2.0);
     pts = splitLong(pts);
     for (let i = 0; i < pts.length; i += MAX_POINTS - 1) {
       const part = pts.slice(i, i + MAX_POINTS);
@@ -501,12 +517,16 @@ export class Note {
       mediaFiles.push(["media/" + fname, data]);
       const rec = build((w) => w.u32(mediaIds[i]).str16(fname));
       const digest = ascii(hex(await sha256(data)));
-      const full = concat([rec, digest, build((w) => w.u16(1).i64(mtime).u8(0))]);
+      // reference count, time, attached flag (1 = file present; 0 makes Samsung Notes skip the image)
+      const full = concat([rec, digest, build((w) => w.u16(1).i64(mtime).u8(1))]);
       records.u32(full.length).bytes(full);
     }
     const mediaInfo = concat([build((w) => w.u32(MEDIA_VERSION).u16(this.media.length)), records.result(), ascii("EOFX")]);
+    // Samsung Notes keeps an empty spare page at the end of every note and does not show it, so
+    // without one the last real page would be hidden.
+    const spare = new Page(this, this.pages[this.pages.length - 1].paper);
     const pages = [];
-    for (const p of this.pages) pages.push(await this._pageBytes(p, mediaIds));
+    for (const p of [...this.pages, spare]) pages.push(await this._pageBytes(p, mediaIds));
     const [note, height] = await this._noteBytes(pages.length);
     const endTag = this._endTag(height);
     const pageIds = build((w) => {
@@ -790,9 +810,12 @@ export async function readStrokes(data) {
         }
       }
     }
-    out.push({ width: hd.width, height: hd.height, strokes });
+    out.push({ width: hd.width, height: hd.height, strokes,
+      objects: pg.layers.reduce((n, L) => n + L.objects.length, 0) });
   }
-  return out;
+  // drop the empty spare page Samsung Notes keeps at the end (it is not shown in the app)
+  if (out.length > 1 && out[out.length - 1].objects === 0) out.pop();
+  return out.map(({ width, height, strokes }) => ({ width, height, strokes }));
 }
 
 /** structural and integrity check; resolves to a list of problems (empty = ok) */

@@ -51,6 +51,7 @@ PEN_NAME = "com.samsung.android.sdk.pen.pen.preload.InkPen2"
 PEN_ADVANCED = "9;"
 
 T_STROKE, T_IMAGE = 1, 3
+MAX_POINTS = 60000                # the point count is a u16
 
 # Paper (page template) ids used by Samsung Notes page backgrounds.
 PAPER = {
@@ -223,6 +224,17 @@ def _densify(pts, step):
     return out
 
 
+def _linear(pts, step):
+    """straight segments with about one point per ``step`` units"""
+    out = [pts[0]]
+    for (x0, y0), (x1, y1) in zip(pts, pts[1:]):
+        k = max(1, int(math.hypot(x1 - x0, y1 - y0) / step))
+        for j in range(1, k + 1):
+            t = j / k
+            out.append((x0 + (x1 - x0) * t, y0 + (y1 - y0) * t))
+    return out
+
+
 def _split_long(pts):
     """insert points so no delta exceeds the 1/32-unit u16 range (1023 units)"""
     out = [pts[0]]
@@ -348,10 +360,14 @@ class Page:
             return self
         if len(pts) == 1:
             pts = [pts[0], (pts[0][0] + 0.3, pts[0][1] + 0.3)]
-        if smooth:
-            pts = _densify(pts, 1.5)
+        # Samsung Notes draws a smooth curve through the stored points, so sparse points turn straight
+        # edges into arcs. Unsmoothed strokes get evenly spaced points along each straight segment.
+        pts = _densify(pts, 1.5) if smooth else _linear(pts, 2.0)
         pts = _split_long(pts)
-        self.items.append(("stroke", pts, pen or self.note.pen))
+        for i in range(0, len(pts), MAX_POINTS - 1):
+            part = pts[i:i + MAX_POINTS]
+            if len(part) > 1 or i == 0:
+                self.items.append(("stroke", part, pen or self.note.pen))
         return self
 
     def add_image(self, image, x, y, w, h=None, name=None):
@@ -496,11 +512,17 @@ class Note:
         for mid, (name, data) in zip(media_ids, self.media):
             fname = "%d@%s" % (mid, name)
             media_files.append(("media/" + fname, data))
+            # bind id, file name, SHA-256 hex, reference count, time, attached flag. The flag must be 1:
+            # it marks the file as present in the archive; with 0 Samsung Notes treats the payload as
+            # not available and draws nothing for the image object.
             rec = (struct.pack("<I", mid) + _str16(fname) + hashlib.sha256(data).hexdigest().encode("ascii") +
-                   struct.pack("<HqB", 1, mtime, 0))
+                   struct.pack("<HqB", 1, mtime, 1))
             records += struct.pack("<I", len(rec)) + rec
         media_info = struct.pack("<IH", MEDIA_VERSION, len(self.media)) + records + b"EOFX"
-        pages = [self._page_bytes(p, media_ids) for p in self.pages]
+        # Samsung Notes keeps an empty spare page at the end of every note and does not show it, so
+        # without one the last real page would be hidden.
+        spare = Page(self, self.pages[-1].paper)
+        pages = [self._page_bytes(p, media_ids) for p in self.pages + [spare]]
         note, height = self._note_bytes(len(pages))
         end_tag = self._end_tag(height, len(pages))
         page_ids = note[-32:] + struct.pack("<H", len(pages)) + b"".join(_str16(u) + h for u, h, _ in pages)
@@ -754,8 +776,11 @@ def read_strokes(source):
                                 strokes.append(decode_stroke(ob))
                             except (ValueError, struct.error):
                                 pass
-        out.append((hd["width"], hd["height"], strokes))
-    return out
+        out.append((hd["width"], hd["height"], strokes, sum(len(L.objects) for L in pg.layers or [])))
+    # drop the empty spare page Samsung Notes keeps at the end (it is not shown in the app)
+    if len(out) > 1 and out[-1][3] == 0:
+        out.pop()
+    return [p[:3] for p in out]
 
 
 def verify(source) -> list:

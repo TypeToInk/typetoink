@@ -79,6 +79,22 @@ class Writer(unittest.TestCase):
         self.assertAlmostEqual(s["points"][0][0], 10 * MM, delta=0.05)
         self.assertAlmostEqual(s["points"][-1][1], 287 * MM, delta=0.05)
 
+    def test_spare_page_at_end(self):
+        # Samsung Notes hides the last page of a note; the writer adds an empty one so every real page shows
+        data = sample_note().to_bytes()
+        pages = SdocxFile(data).pages()
+        self.assertEqual(len(pages), 3)
+        self.assertEqual(sum(len(L.objects) for L in pages[-1][1].layers), 0)
+        self.assertEqual(len(read_strokes(data)), 2)
+
+    def test_unsmoothed_strokes_keep_straight_edges(self):
+        n = Note(seed=1)
+        n.add_page().add_stroke([(100, 100), (1100, 100), (1100, 300)], smooth=False)
+        pts = read_strokes(n.to_bytes())[0][2][0]["points"]
+        gaps = [math.dist(a, b) for a, b in zip(pts, pts[1:])]
+        self.assertLessEqual(max(gaps), 2.1)
+        self.assertTrue(all(abs(y - 100) < 0.05 for x, y in pts if x < 1099))   # no arc at the corner
+
     def test_members_and_tail(self):
         data = sample_note().to_bytes()
         z = zipfile.ZipFile(io.BytesIO(data))
@@ -132,6 +148,12 @@ class Writer(unittest.TestCase):
         self.assertTrue(mi.endswith(b"EOFX"))
         self.assertEqual(struct.unpack_from("<IH", mi, 0), (5500, 1))
         self.assertIsNotNone(f.read("media/0@image.png"))
+        # record: size, id, name, 64-byte hash, ref count, time, attached flag (must be 1)
+        size = struct.unpack_from("<I", mi, 6)[0]
+        rec = mi[10:10 + size]
+        self.assertEqual(rec[-11:-9], b"\x01\x00")
+        self.assertEqual(rec[-1], 1)
+        self.assertEqual(mi[10 + size:], b"EOFX")
 
     def test_paper_kinds(self):
         for kind in S.PAPER:

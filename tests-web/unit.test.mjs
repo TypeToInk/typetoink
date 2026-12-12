@@ -112,6 +112,23 @@ describe("writer and reader", () => {
     assert.deepEqual(await verify(await (await sampleNote()).toBytes()), []);
   });
 
+  test("spare page at end", async () => {
+    // Samsung Notes hides the last page of a note; the writer adds an empty one so every real page shows
+    const bytes = await (await sampleNote()).toBytes();
+    const pages = await (await SdocxFile.open(bytes)).pages();
+    assert.equal(pages.length, 3);
+    assert.equal(pages[2][1].layers.reduce((n, L) => n + L.objects.length, 0), 0);
+    assert.equal((await readStrokes(bytes)).length, 2);
+  });
+
+  test("unsmoothed strokes keep straight edges", async () => {
+    const n = new Note({ seed: 1 });
+    n.addPage().addStroke([[100, 100], [1100, 100], [1100, 300]], null, false);
+    const pts = (await readStrokes(await n.toBytes()))[0].strokes[0].points;
+    for (let i = 1; i < pts.length; i++) assert.ok(Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]) <= 2.1);
+    for (const [x, y] of pts) if (x < 1099) assert.ok(Math.abs(y - 100) < 0.05);
+  });
+
   test("strokes read back", async () => {
     const pages = await readStrokes(await (await sampleNote()).toBytes());
     assert.deepEqual(pages.map((p) => p.strokes.length), [2, 1]);
@@ -141,6 +158,9 @@ describe("writer and reader", () => {
     const dv = new DataView(mi.buffer, mi.byteOffset);
     assert.equal(dv.getUint32(0, true), 5500);
     assert.equal(dv.getUint16(4, true), 1);
+    const size = dv.getUint32(6, true);
+    assert.equal(mi[10 + size - 1], 1);           // attached flag: file present in the archive
+    assert.equal(dv.getUint16(10 + size - 11, true), 1);   // reference count
   });
 
   test("tampering is detected", async () => {

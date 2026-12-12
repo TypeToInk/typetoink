@@ -20,6 +20,35 @@ ZIP members, in this order:
 
 The end tag is appended once more after the ZIP end-of-central-directory record.
 
+## Media manifest
+
+Each `mediaInfo.dat` record is `u32` record size (excluding itself), then:
+
+```text
+u32 bind id                 the id the image fill names
+str file name               "<id>@<name>", stored as media/<file name>
+64 bytes                    lowercase hex SHA-256 of the file
+u16 reference count         1
+i64 modified time           microseconds
+u8  attached                1
+```
+
+The attached flag must be 1. Samsung Notes writes 1 for every file it stores in the archive; with
+0 it treats the file as not present and leaves the image object blank.
+
+## Spare end page
+
+Samsung Notes keeps an empty page at the end of every note and does not show it: a note whose
+last page has content opens with that page hidden. The writer therefore always adds one empty
+page after the pages you create (with the paper of the last page). Readers drop a trailing page
+without objects, so a written note reads back with the pages you added.
+
+## Straight strokes
+
+Samsung Notes draws a smooth curve through the stored points of a stroke, so a rectangle given by
+its four corners turns into rounded arcs. Strokes added with `smooth=False` get a point about
+every 2 canvas units along each straight segment, which keeps corners sharp.
+
 ## Hashes
 
 ```text
